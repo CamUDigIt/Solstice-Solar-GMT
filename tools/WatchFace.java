@@ -933,7 +933,10 @@ public class WatchFace {
     }
 
     static void localLabel() {
-        String zoneExpr = "[TIMEZONE_OFFSET_MINUTES_DST] == -360 ? \"MDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -240 ? \"EDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -420 ? \"PDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -300 ? \"CDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 0 ? \"UTC\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 60 ? \"BST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 120 ? \"CEST\" : \"LOCAL\"))))))";
+        String isDst = "([TIMEZONE_OFFSET_MINUTES_DST] != [TIMEZONE_OFFSET_MINUTES])";
+        String dstZone = "[TIMEZONE_OFFSET_MINUTES_DST] == -240 ? \"EDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -300 ? \"CDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -360 ? \"MDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -420 ? \"PDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -480 ? \"AKDT\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 0 ? \"UTC\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 60 ? \"BST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 120 ? \"CEST\" : \"LOCAL\")))))))";
+        String stdZone = "[TIMEZONE_OFFSET_MINUTES_DST] == -300 ? \"EST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -360 ? \"CST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -420 ? \"MST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -480 ? \"PST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -540 ? \"AKST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -600 ? \"HST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == -240 ? \"AST\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 0 ? \"UTC\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 60 ? \"CET\" : ([TIMEZONE_OFFSET_MINUTES_DST] == 120 ? \"EET\" : \"LOCAL\")))))))))";
+        String zoneExpr = "(" + isDst + " ? " + dstZone + " : " + stdZone + ")";
         label(() -> labelTextLocal("%s %s%s%s%sH", zoneExpr, signedHours("[TIMEZONE_OFFSET_MINUTES_DST]")));
     }
 
