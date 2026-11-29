@@ -497,16 +497,16 @@ public class WatchFace {
 
     static void userConfigurations() {
         open("UserConfigurations");
-        open("ListConfiguration id=\"style\" displayName=\"cfg_style\" screenReaderText=\"cfg_style\" icon=\"icon_cfg_style\" defaultValue=\"pilot\"");
+        open("ListConfiguration id=\"style\" displayName=\"cfg_style\" screenReaderText=\"cfg_style\" icon=\"icon_cfg_style\" defaultValue=\"pixel\"");
         for (Style s : STYLES) {
             line("<ListOption id=\"%s\" displayName=\"style_%s\" icon=\"icon_style_%s\"/>", s.id, s.id, s.id);
         }
         close("ListConfiguration");
-        open("ListConfiguration id=\"bezel_format\" displayName=\"cfg_bezel_format\" screenReaderText=\"cfg_bezel_format\" defaultValue=\"12\"");
+        open("ListConfiguration id=\"bezel_format\" displayName=\"cfg_bezel_format\" screenReaderText=\"cfg_bezel_format\" defaultValue=\"24\"");
         line("<ListOption id=\"12\" displayName=\"bezel_format_12\"/>");
         line("<ListOption id=\"24\" displayName=\"bezel_format_24\"/>");
         close("ListConfiguration");
-        open("ColorConfiguration id=\"bezel\" displayName=\"cfg_bezel\" screenReaderText=\"cfg_bezel\" icon=\"icon_cfg_bezel\" defaultValue=\"blue_cola\"");
+        open("ColorConfiguration id=\"bezel\" displayName=\"cfg_bezel\" screenReaderText=\"cfg_bezel\" icon=\"icon_cfg_bezel\" defaultValue=\"apple_navy_watermelon\"");
         for (Colorway c : COLORWAYS) {
             line("<ColorOption id=\"%s\" displayName=\"bezel_%s\" icon=\"icon_bezel_%s\" colors=\"%s %s %s %s\"/>",
                     c.id, c.id, c.id, c.night, c.day, c.ambientNight, c.ambientDay);
