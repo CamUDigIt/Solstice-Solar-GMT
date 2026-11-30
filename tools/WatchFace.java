@@ -223,22 +223,22 @@ public class WatchFace {
             new Colorway("pixel_indigo", "Pixel Indigo", "#353F6B", "#84ABF8", "#353F6B", "#F19BE7"),
             new Colorway("pixel_peony", "Pixel Peony", "#6B3346", "#F27A84", "#6B3346", "#B69FF9"),
 
-            // Soda Colorways (with authentic brand accent colors for GMT & Second hands)
-            new Colorway("blue_cola", "Blue Cola", "#1C3B82", "#8B2224", "#1C3B82", "#FFFFFF"),
-            new Colorway("diet_blue_cola", "Diet Blue Cola", "#1C3B82", "#6E7882", "#1C3B82", "#E41E2B"),
-            new Colorway("midnight_cola", "Midnight Cola", "#0B0B10", "#1C3B82", "#3F3F46", "#E41E2B"),
-            new Colorway("classic_cola", "Classic Cola", "#0B0B0D", "#A81B24", "#0B0B0D", "#FFFFFF"),
-            new Colorway("diet_cola", "Diet Cola", "#7A1B20", "#6E7882", "#7A1B20", "#E41E2B"),
-            new Colorway("gold_cola", "Gold Cola", "#6B1B1B", "#9E7B27", "#6B1B1B", "#FFFFFF"),
-            new Colorway("cherry_cola", "Cherry Cola", "#300C17", "#85143E", "#4B1525", "#20C997"),
-            new Colorway("spiced_cherry", "Spiced Cherry", "#450F1B", "#78808A", "#450F1B", "#F2A900"),
-            new Colorway("lemon_lime", "Lemon-Lime", "#0B2F6B", "#167336", "#0B2F6B", "#FCE83A"),
-            new Colorway("neon_citrus", "Neon Citrus", "#0B3B24", "#5B822A", "#12472C", "#E63946"),
-            new Colorway("diet_neon_citrus", "Diet Neon Citrus", "#0B3B24", "#6E7882", "#12472C", "#88D43B"),
-            new Colorway("orange_soda", "Orange Soda", "#70260D", "#B85310", "#70260D", "#2B70C9"),
-            new Colorway("grape_soda", "Grape Soda", "#2B0748", "#5F3FB0", "#3E1763", "#88D43B"),
-            new Colorway("cream_soda", "Cream Soda", "#423327", "#B3A17E", "#423327", "#D9381E"),
-            new Colorway("tonic_water", "Tonic Water", "#272E38", "#7B8591", "#2F3845", "#E2B01E"));
+            // Soda Brand Colorways (with authentic brand names and hand accent colors)
+            new Colorway("classic_cola", "Coca-Cola Classic", "#0B0B0D", "#A81B24", "#0B0B0D", "#FFFFFF"),
+            new Colorway("diet_cola", "Diet Coke", "#7A1B20", "#6E7882", "#7A1B20", "#E41E2B"),
+            new Colorway("blue_cola", "Pepsi", "#1C3B82", "#8B2224", "#1C3B82", "#FFFFFF"),
+            new Colorway("diet_blue_cola", "Diet Pepsi", "#1C3B82", "#6E7882", "#1C3B82", "#E41E2B"),
+            new Colorway("midnight_cola", "Pepsi Zero Sugar", "#0B0B10", "#1C3B82", "#3F3F46", "#E41E2B"),
+            new Colorway("gold_cola", "Caffeine Free Coke", "#6B1B1B", "#9E7B27", "#6B1B1B", "#FFFFFF"),
+            new Colorway("cherry_cola", "Wild Cherry Pepsi", "#300C17", "#85143E", "#4B1525", "#20C997"),
+            new Colorway("spiced_cherry", "Dr Pepper", "#450F1B", "#78808A", "#450F1B", "#F2A900"),
+            new Colorway("lemon_lime", "Sprite", "#0B2F6B", "#167336", "#0B2F6B", "#FCE83A"),
+            new Colorway("neon_citrus", "Mountain Dew", "#0B3B24", "#5B822A", "#12472C", "#E63946"),
+            new Colorway("diet_neon_citrus", "Diet Mountain Dew", "#0B3B24", "#6E7882", "#12472C", "#88D43B"),
+            new Colorway("orange_soda", "Fanta Orange", "#70260D", "#B85310", "#70260D", "#2B70C9"),
+            new Colorway("grape_soda", "Fanta Grape", "#2B0748", "#5F3FB0", "#3E1763", "#88D43B"),
+            new Colorway("cream_soda", "A&W Cream Soda", "#423327", "#B3A17E", "#423327", "#D9381E"),
+            new Colorway("tonic_water", "Schweppes Tonic", "#272E38", "#7B8591", "#2F3845", "#E2B01E"));
 
 
     // ---- Palette ----------------------------------------------------------
