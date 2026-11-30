@@ -27,9 +27,8 @@
       <ColorOption id="blue_cola" displayName="bezel_blue_cola" icon="icon_bezel_blue_cola" colors="#1C3B82 #8B2224 #1C3B82 #FFFFFF"/>
       <ColorOption id="diet_blue_cola" displayName="bezel_diet_blue_cola" icon="icon_bezel_diet_blue_cola" colors="#1C3B82 #6E7882 #1C3B82 #E41E2B"/>
       <ColorOption id="midnight_cola" displayName="bezel_midnight_cola" icon="icon_bezel_midnight_cola" colors="#0B0B10 #1C3B82 #3F3F46 #E41E2B"/>
-      <ColorOption id="classic_cola" displayName="bezel_classic_cola" icon="icon_bezel_classic_cola" colors="#3B1E12 #8B2224 #4B2818 #FFFFFF"/>
+      <ColorOption id="classic_cola" displayName="bezel_classic_cola" icon="icon_bezel_classic_cola" colors="#0B0B0D #A81B24 #0B0B0D #FFFFFF"/>
       <ColorOption id="diet_cola" displayName="bezel_diet_cola" icon="icon_bezel_diet_cola" colors="#7A1B20 #6E7882 #7A1B20 #E41E2B"/>
-      <ColorOption id="zero_sugar_cola" displayName="bezel_zero_sugar_cola" icon="icon_bezel_zero_sugar_cola" colors="#0B0B0D #A81B24 #3F3F46 #FFFFFF"/>
       <ColorOption id="gold_cola" displayName="bezel_gold_cola" icon="icon_bezel_gold_cola" colors="#6B1B1B #9E7B27 #6B1B1B #FFFFFF"/>
       <ColorOption id="cherry_cola" displayName="bezel_cherry_cola" icon="icon_bezel_cherry_cola" colors="#300C17 #85143E #4B1525 #20C997"/>
       <ColorOption id="spiced_cherry" displayName="bezel_spiced_cherry" icon="icon_bezel_spiced_cherry" colors="#450F1B #78808A #450F1B #F2A900"/>
