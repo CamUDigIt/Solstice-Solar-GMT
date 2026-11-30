@@ -24,22 +24,22 @@
       <ColorOption id="pixel_jade" displayName="bezel_pixel_jade" icon="icon_bezel_pixel_jade" colors="#394432 #C0D69A #394432 #E2C87D"/>
       <ColorOption id="pixel_indigo" displayName="bezel_pixel_indigo" icon="icon_bezel_pixel_indigo" colors="#353F6B #84ABF8 #353F6B #F19BE7"/>
       <ColorOption id="pixel_peony" displayName="bezel_pixel_peony" icon="icon_bezel_pixel_peony" colors="#6B3346 #F27A84 #6B3346 #B69FF9"/>
-      <ColorOption id="blue_cola" displayName="bezel_blue_cola" icon="icon_bezel_blue_cola" colors="#1C3B82 #8B2224 #1C3B82 #FFD166"/>
-      <ColorOption id="diet_blue_cola" displayName="bezel_diet_blue_cola" icon="icon_bezel_diet_blue_cola" colors="#1C3B82 #6E7882 #1C3B82 #FF6B6B"/>
-      <ColorOption id="midnight_cola" displayName="bezel_midnight_cola" icon="icon_bezel_midnight_cola" colors="#0B0B10 #1C3B82 #3F3F46 #E8B923"/>
-      <ColorOption id="classic_cola" displayName="bezel_classic_cola" icon="icon_bezel_classic_cola" colors="#3B1E12 #8B2224 #4B2818 #4ECDC4"/>
-      <ColorOption id="diet_cola" displayName="bezel_diet_cola" icon="icon_bezel_diet_cola" colors="#7A1B20 #6E7882 #7A1B20 #FFD43B"/>
-      <ColorOption id="zero_sugar_cola" displayName="bezel_zero_sugar_cola" icon="icon_bezel_zero_sugar_cola" colors="#0B0B0D #A81B24 #3F3F46 #4DABF8"/>
-      <ColorOption id="gold_cola" displayName="bezel_gold_cola" icon="icon_bezel_gold_cola" colors="#6B1B1B #9E7B27 #6B1B1B #51CF66"/>
-      <ColorOption id="cherry_cola" displayName="bezel_cherry_cola" icon="icon_bezel_cherry_cola" colors="#300C17 #85143E #4B1525 #FCC419"/>
-      <ColorOption id="spiced_cherry" displayName="bezel_spiced_cherry" icon="icon_bezel_spiced_cherry" colors="#450F1B #78808A #450F1B #FF8A98"/>
-      <ColorOption id="lemon_lime" displayName="bezel_lemon_lime" icon="icon_bezel_lemon_lime" colors="#0B2F6B #167336 #0B2F6B #FFD43B"/>
-      <ColorOption id="neon_citrus" displayName="bezel_neon_citrus" icon="icon_bezel_neon_citrus" colors="#0B3B24 #5B822A #12472C #FF922B"/>
-      <ColorOption id="diet_neon_citrus" displayName="bezel_diet_neon_citrus" icon="icon_bezel_diet_neon_citrus" colors="#0B3B24 #6E7882 #12472C #CBE99F"/>
-      <ColorOption id="orange_soda" displayName="bezel_orange_soda" icon="icon_bezel_orange_soda" colors="#70260D #B85310 #70260D #20C997"/>
-      <ColorOption id="grape_soda" displayName="bezel_grape_soda" icon="icon_bezel_grape_soda" colors="#2B0748 #5F3FB0 #3E1763 #FFD166"/>
-      <ColorOption id="cream_soda" displayName="bezel_cream_soda" icon="icon_bezel_cream_soda" colors="#423327 #B3A17E #423327 #F06595"/>
-      <ColorOption id="tonic_water" displayName="bezel_tonic_water" icon="icon_bezel_tonic_water" colors="#272E38 #7B8591 #2F3845 #38D9A9"/>
+      <ColorOption id="blue_cola" displayName="bezel_blue_cola" icon="icon_bezel_blue_cola" colors="#1C3B82 #8B2224 #1C3B82 #FFFFFF"/>
+      <ColorOption id="diet_blue_cola" displayName="bezel_diet_blue_cola" icon="icon_bezel_diet_blue_cola" colors="#1C3B82 #6E7882 #1C3B82 #E41E2B"/>
+      <ColorOption id="midnight_cola" displayName="bezel_midnight_cola" icon="icon_bezel_midnight_cola" colors="#0B0B10 #1C3B82 #3F3F46 #E41E2B"/>
+      <ColorOption id="classic_cola" displayName="bezel_classic_cola" icon="icon_bezel_classic_cola" colors="#3B1E12 #8B2224 #4B2818 #FFFFFF"/>
+      <ColorOption id="diet_cola" displayName="bezel_diet_cola" icon="icon_bezel_diet_cola" colors="#7A1B20 #6E7882 #7A1B20 #E41E2B"/>
+      <ColorOption id="zero_sugar_cola" displayName="bezel_zero_sugar_cola" icon="icon_bezel_zero_sugar_cola" colors="#0B0B0D #A81B24 #3F3F46 #FFFFFF"/>
+      <ColorOption id="gold_cola" displayName="bezel_gold_cola" icon="icon_bezel_gold_cola" colors="#6B1B1B #9E7B27 #6B1B1B #FFFFFF"/>
+      <ColorOption id="cherry_cola" displayName="bezel_cherry_cola" icon="icon_bezel_cherry_cola" colors="#300C17 #85143E #4B1525 #20C997"/>
+      <ColorOption id="spiced_cherry" displayName="bezel_spiced_cherry" icon="icon_bezel_spiced_cherry" colors="#450F1B #78808A #450F1B #F2A900"/>
+      <ColorOption id="lemon_lime" displayName="bezel_lemon_lime" icon="icon_bezel_lemon_lime" colors="#0B2F6B #167336 #0B2F6B #FCE83A"/>
+      <ColorOption id="neon_citrus" displayName="bezel_neon_citrus" icon="icon_bezel_neon_citrus" colors="#0B3B24 #5B822A #12472C #E63946"/>
+      <ColorOption id="diet_neon_citrus" displayName="bezel_diet_neon_citrus" icon="icon_bezel_diet_neon_citrus" colors="#0B3B24 #6E7882 #12472C #88D43B"/>
+      <ColorOption id="orange_soda" displayName="bezel_orange_soda" icon="icon_bezel_orange_soda" colors="#70260D #B85310 #70260D #2B70C9"/>
+      <ColorOption id="grape_soda" displayName="bezel_grape_soda" icon="icon_bezel_grape_soda" colors="#2B0748 #5F3FB0 #3E1763 #88D43B"/>
+      <ColorOption id="cream_soda" displayName="bezel_cream_soda" icon="icon_bezel_cream_soda" colors="#423327 #B3A17E #423327 #D9381E"/>
+      <ColorOption id="tonic_water" displayName="bezel_tonic_water" icon="icon_bezel_tonic_water" colors="#272E38 #7B8591 #2F3845 #E2B01E"/>
     </ColorConfiguration>
     <ListConfiguration id="region" displayName="cfg_region" screenReaderText="cfg_region" icon="icon_cfg_airport" defaultValue="local">
       <ListOption id="local" displayName="region_local"/>
