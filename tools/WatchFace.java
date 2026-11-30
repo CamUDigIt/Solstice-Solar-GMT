@@ -214,20 +214,6 @@ public class WatchFace {
             new Colorway("apple_slate_watermelon", "Slate / Watermelon", "#2B2E33", "#E64C4C", "#2B2E33", "#4ECDC4"),
             new Colorway("apple_slate_navy", "Slate / Navy Blue", "#2B2E33", "#2A52BE", "#2B2E33", "#FF6B6B"),
 
-            // Monochromatic & Contrast Duotones
-            new Colorway("apple_black_white", "Black / White", "#1B1D1F", "#FFFFFF", "#1B1D1F", "#FFD166"),
-            new Colorway("apple_red", "Red", "#4D1216", "#E1262B", "#4D1216", "#FFC078"),
-            new Colorway("apple_orange", "Orange", "#4A2311", "#F7630C", "#4A2311", "#4DABF8"),
-            new Colorway("apple_cream", "Cream", "#3B372F", "#DFD7C2", "#3B372F", "#F06595"),
-            new Colorway("apple_yellow_pollen", "Yellow / Pollen", "#3A321B", "#E8B923", "#3A321B", "#845EF7"),
-            new Colorway("apple_clover_pine", "Clover / Pine Green", "#163321", "#4FB06D", "#163321", "#FFD43B"),
-            new Colorway("apple_cyprus_green", "Cyprus Green", "#243328", "#7A9A7E", "#243328", "#FF922B"),
-            new Colorway("apple_dark_teal", "Dark Teal", "#16282E", "#35828D", "#16282E", "#FCC419"),
-            new Colorway("apple_surf_blue", "Blue / Surf Blue", "#12374A", "#2EB5E5", "#12374A", "#FF6B6B"),
-            new Colorway("apple_abyss_blue", "Abyss Blue", "#18232C", "#4A6B82", "#18232C", "#51CF66"),
-            new Colorway("apple_plum_purple", "Plum / Purple", "#311B3B", "#9F72B5", "#311B3B", "#FFD43B"),
-            new Colorway("apple_pink_sand", "Pink Sand", "#453133", "#EAA09C", "#453133", "#20C997"),
-
             // Pixel Watch Screenshot Theme Colorways
             new Colorway("pixel_moonstone", "Pixel Moonstone", "#3F434E", "#B5BFD6", "#3F434E", "#AEA4E2"),
             new Colorway("pixel_ivy", "Pixel Ivy", "#434A43", "#C7D7CB", "#434A43", "#CBE99F"),

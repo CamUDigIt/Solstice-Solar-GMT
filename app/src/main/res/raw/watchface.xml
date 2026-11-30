@@ -17,18 +17,6 @@
       <ColorOption id="apple_navy_watermelon" displayName="bezel_apple_navy_watermelon" icon="icon_bezel_apple_navy_watermelon" colors="#1C2A39 #E64C4C #1C2A39 #FFD166"/>
       <ColorOption id="apple_slate_watermelon" displayName="bezel_apple_slate_watermelon" icon="icon_bezel_apple_slate_watermelon" colors="#2B2E33 #E64C4C #2B2E33 #4ECDC4"/>
       <ColorOption id="apple_slate_navy" displayName="bezel_apple_slate_navy" icon="icon_bezel_apple_slate_navy" colors="#2B2E33 #2A52BE #2B2E33 #FF6B6B"/>
-      <ColorOption id="apple_black_white" displayName="bezel_apple_black_white" icon="icon_bezel_apple_black_white" colors="#1B1D1F #FFFFFF #1B1D1F #FFD166"/>
-      <ColorOption id="apple_red" displayName="bezel_apple_red" icon="icon_bezel_apple_red" colors="#4D1216 #E1262B #4D1216 #FFC078"/>
-      <ColorOption id="apple_orange" displayName="bezel_apple_orange" icon="icon_bezel_apple_orange" colors="#4A2311 #F7630C #4A2311 #4DABF8"/>
-      <ColorOption id="apple_cream" displayName="bezel_apple_cream" icon="icon_bezel_apple_cream" colors="#3B372F #DFD7C2 #3B372F #F06595"/>
-      <ColorOption id="apple_yellow_pollen" displayName="bezel_apple_yellow_pollen" icon="icon_bezel_apple_yellow_pollen" colors="#3A321B #E8B923 #3A321B #845EF7"/>
-      <ColorOption id="apple_clover_pine" displayName="bezel_apple_clover_pine" icon="icon_bezel_apple_clover_pine" colors="#163321 #4FB06D #163321 #FFD43B"/>
-      <ColorOption id="apple_cyprus_green" displayName="bezel_apple_cyprus_green" icon="icon_bezel_apple_cyprus_green" colors="#243328 #7A9A7E #243328 #FF922B"/>
-      <ColorOption id="apple_dark_teal" displayName="bezel_apple_dark_teal" icon="icon_bezel_apple_dark_teal" colors="#16282E #35828D #16282E #FCC419"/>
-      <ColorOption id="apple_surf_blue" displayName="bezel_apple_surf_blue" icon="icon_bezel_apple_surf_blue" colors="#12374A #2EB5E5 #12374A #FF6B6B"/>
-      <ColorOption id="apple_abyss_blue" displayName="bezel_apple_abyss_blue" icon="icon_bezel_apple_abyss_blue" colors="#18232C #4A6B82 #18232C #51CF66"/>
-      <ColorOption id="apple_plum_purple" displayName="bezel_apple_plum_purple" icon="icon_bezel_apple_plum_purple" colors="#311B3B #9F72B5 #311B3B #FFD43B"/>
-      <ColorOption id="apple_pink_sand" displayName="bezel_apple_pink_sand" icon="icon_bezel_apple_pink_sand" colors="#453133 #EAA09C #453133 #20C997"/>
       <ColorOption id="pixel_moonstone" displayName="bezel_pixel_moonstone" icon="icon_bezel_pixel_moonstone" colors="#3F434E #B5BFD6 #3F434E #AEA4E2"/>
       <ColorOption id="pixel_ivy" displayName="bezel_pixel_ivy" icon="icon_bezel_pixel_ivy" colors="#434A43 #C7D7CB #434A43 #CBE99F"/>
       <ColorOption id="pixel_porcelain" displayName="bezel_pixel_porcelain" icon="icon_bezel_pixel_porcelain" colors="#47443C #DFD4BE #47443C #E1E797"/>
