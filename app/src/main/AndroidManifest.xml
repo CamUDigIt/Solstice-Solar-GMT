@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature android:name="android.hardware.type.watch" />
 
-    <!-- Watch Face Format packages are resource-only: no code, no services. -->
+    <!-- Standalone Wear OS Watch Face, Tile & Complication Package -->
     <application
+        android:allowBackup="true"
+        android:icon="@drawable/icon_bezel_apple_navy_watermelon"
         android:label="@string/app_name"
-        android:hasCode="false">
+        android:hasCode="true"
+        tools:ignore="HasCode"
+        android:supportsRtl="true">
 
         <meta-data
             android:name="com.google.android.wearable.standalone"
@@ -15,5 +20,51 @@
         <property
             android:name="com.google.wear.watchface.format.version"
             android:value="5" />
+
+        <!-- Airport Time Complication Provider Service -->
+        <service
+            android:name="com.solstice.gmt.complication.AirportComplicationService"
+            android:exported="true"
+            android:icon="@drawable/icon_bezel_apple_navy_watermelon"
+            android:label="Selected Airport Time"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,LONG_TEXT,RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="60" />
+        </service>
+
+        <!-- 24-Hour Solar Airport Tile Service -->
+        <service
+            android:name="com.solstice.gmt.tile.AirportTileService"
+            android:exported="true"
+            android:icon="@drawable/icon_bezel_apple_navy_watermelon"
+            android:label="Airport Solar 24H"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/icon_bezel_apple_navy_watermelon" />
+        </service>
+
+        <!-- Airport Selection Activity on Watch -->
+        <activity
+            android:name="com.solstice.gmt.ui.AirportPickerActivity"
+            android:exported="true"
+            android:label="Select Airport"
+            android:theme="@android:style/Theme.DeviceDefault">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
     </application>
 </manifest>
