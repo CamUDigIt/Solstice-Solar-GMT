@@ -146,6 +146,19 @@ object AirportRepository {
         prefs.edit().putString(KEY_SELECTED_COLORWAY, themeId).apply()
     }
 
+    fun getUtcOffsetString(airport: Airport, now: Instant = Instant.now()): String {
+        val zone = ZoneId.of(airport.zoneId)
+        val zdt = ZonedDateTime.ofInstant(now, zone)
+        val offset = zdt.offset
+        val totalSeconds = offset.totalSeconds
+        val hours = totalSeconds / 3600
+        val minutes = Math.abs((totalSeconds % 3600) / 60)
+        val sign = if (totalSeconds < 0) "−" else "+"
+        val absHours = Math.abs(hours)
+        val minString = if (minutes == 0) "" else ":${minutes.toString().padStart(2, '0')}"
+        return "UTC $sign$absHours${minString}H"
+    }
+
     /**
      * NOAA Solar Equation Math
      * Computes exact sunrise, sunset, and solar noon for any airport location.

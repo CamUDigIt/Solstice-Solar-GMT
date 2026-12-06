@@ -6,7 +6,6 @@ import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
-import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
@@ -26,30 +25,18 @@ class AirportComplicationService : ComplicationDataSourceService() {
             ComplicationType.SHORT_TEXT -> {
                 ShortTextComplicationData.Builder(
                     text = PlainComplicationText.Builder("14:32").build(),
-                    contentDescription = PlainComplicationText.Builder("London Heathrow Time").build()
+                    contentDescription = PlainComplicationText.Builder("Airport Time").build()
                 )
-                    .setTitle(PlainComplicationText.Builder("LHR").build())
+                    .setTitle(PlainComplicationText.Builder("DEN").build())
                     .setTapAction(tapIntent)
                     .build()
             }
             ComplicationType.LONG_TEXT -> {
                 LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("LHR London • 14:32").build(),
-                    contentDescription = PlainComplicationText.Builder("London Heathrow Time").build()
+                    text = PlainComplicationText.Builder("DEN Denver • 14:32").build(),
+                    contentDescription = PlainComplicationText.Builder("Airport Time").build()
                 )
-                    .setTitle(PlainComplicationText.Builder("Heathrow").build())
-                    .setTapAction(tapIntent)
-                    .build()
-            }
-            ComplicationType.RANGED_VALUE -> {
-                RangedValueComplicationData.Builder(
-                    value = 14.5f,
-                    min = 0f,
-                    max = 24f,
-                    contentDescription = PlainComplicationText.Builder("London Heathrow 14:30").build()
-                )
-                    .setText(PlainComplicationText.Builder("14:32").build())
-                    .setTitle(PlainComplicationText.Builder("LHR").build())
+                    .setTitle(PlainComplicationText.Builder("Denver").build())
                     .setTapAction(tapIntent)
                     .build()
             }
@@ -86,20 +73,7 @@ class AirportComplicationService : ComplicationDataSourceService() {
                     text = PlainComplicationText.Builder("${airport.code} ${airport.city} • ${solarTimes.localFormattedTime}").build(),
                     contentDescription = PlainComplicationText.Builder("${airport.name} Time").build()
                 )
-                    .setTitle(PlainComplicationText.Builder(airport.name).build())
-                    .setTapAction(tapIntent)
-                    .build()
-            }
-            ComplicationType.RANGED_VALUE -> {
-                val currentHour = solarTimes.localFormattedTime.substringBefore(":").toFloatOrNull() ?: 12f
-                RangedValueComplicationData.Builder(
-                    value = currentHour,
-                    min = 0f,
-                    max = 24f,
-                    contentDescription = PlainComplicationText.Builder("${airport.code} ${solarTimes.localFormattedTime}").build()
-                )
-                    .setText(PlainComplicationText.Builder(solarTimes.localFormattedTime).build())
-                    .setTitle(PlainComplicationText.Builder(airport.code).build())
+                    .setTitle(PlainComplicationText.Builder(airport.city).build())
                     .setTapAction(tapIntent)
                     .build()
             }

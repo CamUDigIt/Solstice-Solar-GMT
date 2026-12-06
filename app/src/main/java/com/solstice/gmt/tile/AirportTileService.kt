@@ -7,8 +7,6 @@ import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.TimelineBuilders
-import androidx.wear.protolayout.material.CircularProgressIndicator
-import androidx.wear.protolayout.material.ProgressIndicatorColors
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.PrimaryLayout
@@ -25,7 +23,7 @@ class AirportTileService : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         val airport = AirportRepository.getSelectedAirport(this)
         val solarTimes = AirportRepository.calculateSolarTimes(airport)
-        val theme = AirportRepository.getSelectedTheme(this)
+        val utcOffsetStr = AirportRepository.getUtcOffsetString(airport)
 
         val deviceConfig = requestParams.deviceParameters
         val screenWidth = deviceConfig?.screenWidthDp ?: 225
@@ -53,47 +51,25 @@ class AirportTileService : TileService() {
             )
             .build()
 
-        val dayFraction = ((solarTimes.sunsetMinutes - solarTimes.sunriseMinutes).toFloat() / 1440f).coerceIn(0.05f, 0.95f)
-
-        // Two-Tone Bezel Colors: Indicator = Day Arc, Track = Night Arc
-        val progressColors = ProgressIndicatorColors(
-            argb(theme.dayColor),
-            argb(theme.nightColor)
-        )
-
-        val sunriseStr = "${(solarTimes.sunriseMinutes / 60).toString().padStart(2, '0')}:${(solarTimes.sunriseMinutes % 60).toString().padStart(2, '0')}"
-        val sunsetStr = "${(solarTimes.sunsetMinutes / 60).toString().padStart(2, '0')}:${(solarTimes.sunsetMinutes % 60).toString().padStart(2, '0')}"
-
         val layout = PrimaryLayout.Builder(deviceParameters)
             .setPrimaryLabelTextContent(
                 Text.Builder(this, "${airport.code} • ${airport.city}")
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                    .setColor(argb(theme.accentColor))
+                    .setColor(argb(0xFF8ADDB7.toInt()))
                     .build()
             )
             .setContent(
-                LayoutElementBuilders.Box.Builder()
+                LayoutElementBuilders.Column.Builder()
                     .addContent(
-                        CircularProgressIndicator.Builder()
-                            .setProgress(dayFraction)
-                            .setCircularProgressIndicatorColors(progressColors)
-                            .setStrokeWidth(12f)
+                        Text.Builder(this, solarTimes.localFormattedTime)
+                            .setTypography(Typography.TYPOGRAPHY_TITLE3)
+                            .setColor(argb(0xFFFFFFFF.toInt()))
                             .build()
                     )
                     .addContent(
-                        LayoutElementBuilders.Column.Builder()
-                            .addContent(
-                                Text.Builder(this, solarTimes.localFormattedTime)
-                                    .setTypography(Typography.TYPOGRAPHY_DISPLAY2)
-                                    .setColor(argb(0xFFFFFFFF.toInt()))
-                                    .build()
-                            )
-                            .addContent(
-                                Text.Builder(this, "☀️ $sunriseStr   🌙 $sunsetStr")
-                                    .setTypography(Typography.TYPOGRAPHY_CAPTION1)
-                                    .setColor(argb(0xFFB8BEC6.toInt()))
-                                    .build()
-                            )
+                        Text.Builder(this, utcOffsetStr)
+                            .setTypography(Typography.TYPOGRAPHY_TITLE3)
+                            .setColor(argb(0xFFB8BEC6.toInt()))
                             .build()
                     )
                     .setModifiers(
