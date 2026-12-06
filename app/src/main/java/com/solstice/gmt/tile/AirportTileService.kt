@@ -53,11 +53,18 @@ class AirportTileService : TileService() {
             )
             .build()
 
+        val systemAccentColor = try {
+            val resId = this.resources.getIdentifier("system_accent1_200", "color", "android")
+            if (resId != 0) androidx.core.content.ContextCompat.getColor(this, resId) else theme.accentColor
+        } catch (_: Exception) {
+            theme.accentColor
+        }
+
         val headerColumn = LayoutElementBuilders.Column.Builder()
             .addContent(
                 Text.Builder(this, "${airport.code} • ${airport.city}")
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                    .setColor(argb(theme.accentColor))
+                    .setColor(argb(systemAccentColor))
                     .build()
             )
             .addContent(
@@ -81,7 +88,7 @@ class AirportTileService : TileService() {
                     .addContent(
                         Text.Builder(this, relativeOffsetStr)
                             .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                            .setColor(argb(theme.accentColor))
+                            .setColor(argb(systemAccentColor))
                             .build()
                     )
                     .setModifiers(
