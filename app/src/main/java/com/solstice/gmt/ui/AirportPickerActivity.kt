@@ -89,8 +89,9 @@ class AirportPickerActivity : Activity() {
                 if (item != null) {
                     val isSelected = item.code.equals(currentAirport.code, ignoreCase = true)
                     val prefix = if (isSelected) "✓ " else ""
+                    val utcOffset = AirportRepository.getUtcOffsetString(item)
                     title.text = "$prefix${item.code} - ${item.city}"
-                    subtitle.text = "${item.name}, ${item.country}"
+                    subtitle.text = "${item.country} • $utcOffset"
                     title.setTextColor(if (isSelected) 0xFF8ADDB7.toInt() else 0xFFFFFFFF.toInt())
                     subtitle.setTextColor(0xFF9EA2A8.toInt())
                 }
@@ -125,15 +126,5 @@ class AirportPickerActivity : Activity() {
         }
 
         setContentView(listView)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (selectedRegion != null) {
-            selectedRegion = null
-            showRegionPicker()
-        } else {
-            super.onBackPressed()
-        }
     }
 }

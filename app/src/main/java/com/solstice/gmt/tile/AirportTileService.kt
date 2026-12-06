@@ -23,7 +23,8 @@ class AirportTileService : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         val airport = AirportRepository.getSelectedAirport(this)
         val solarTimes = AirportRepository.calculateSolarTimes(airport)
-        val utcOffsetStr = AirportRepository.getUtcOffsetString(airport)
+        val relativeOffsetStr = AirportRepository.getWatchRelativeOffsetString(airport)
+        val theme = AirportRepository.getSelectedTheme(this)
 
         val deviceConfig = requestParams.deviceParameters
         val screenWidth = deviceConfig?.screenWidthDp ?: 225
@@ -55,7 +56,7 @@ class AirportTileService : TileService() {
             .setPrimaryLabelTextContent(
                 Text.Builder(this, "${airport.code} • ${airport.city}")
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                    .setColor(argb(0xFF8ADDB7.toInt()))
+                    .setColor(argb(theme.accentColor))
                     .build()
             )
             .setContent(
@@ -67,9 +68,9 @@ class AirportTileService : TileService() {
                             .build()
                     )
                     .addContent(
-                        Text.Builder(this, utcOffsetStr)
+                        Text.Builder(this, relativeOffsetStr)
                             .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                            .setColor(argb(0xFFB8BEC6.toInt()))
+                            .setColor(argb(theme.accentColor))
                             .build()
                     )
                     .setModifiers(

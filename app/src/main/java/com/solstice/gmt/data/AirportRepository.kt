@@ -159,6 +159,46 @@ object AirportRepository {
         return "UTC $sign$absHours${minString}H"
     }
 
+    fun getWatchRelativeOffsetString(airport: Airport, now: Instant = Instant.now()): String {
+        val systemZone = ZoneId.systemDefault()
+        val systemZdt = ZonedDateTime.ofInstant(now, systemZone)
+        val systemOffsetSeconds = systemZdt.offset.totalSeconds
+
+        val airportZone = ZoneId.of(airport.zoneId)
+        val airportZdt = ZonedDateTime.ofInstant(now, airportZone)
+        val airportOffsetSeconds = airportZdt.offset.totalSeconds
+
+        val diffMinutes = (airportOffsetSeconds - systemOffsetSeconds) / 60
+        val diffHours = diffMinutes / 60
+        val remMinutes = Math.abs(diffMinutes % 60)
+
+        val sign = if (diffMinutes < 0) "−" else "+"
+        val absHours = Math.abs(diffHours)
+        val minString = if (remMinutes == 0) "" else ":${remMinutes.toString().padStart(2, '0')}"
+
+        val isDst = systemZone.rules.isDaylightSavings(now)
+        val systemOffsetHours = systemOffsetSeconds / 3600
+        val tzCode = when {
+            isDst && systemOffsetHours == -4 -> "EDT"
+            isDst && systemOffsetHours == -5 -> "CDT"
+            isDst && systemOffsetHours == -6 -> "MDT"
+            isDst && systemOffsetHours == -7 -> "PDT"
+            isDst && systemOffsetHours == -8 -> "AKDT"
+            !isDst && systemOffsetHours == -5 -> "EST"
+            !isDst && systemOffsetHours == -6 -> "CST"
+            !isDst && systemOffsetHours == -7 -> "MST"
+            !isDst && systemOffsetHours == -8 -> "PST"
+            !isDst && systemOffsetHours == -9 -> "AKST"
+            !isDst && systemOffsetHours == -10 -> "HST"
+            systemOffsetHours == 0 -> "UTC"
+            systemOffsetHours == 1 -> if (isDst) "BST" else "CET"
+            systemOffsetHours == 2 -> if (isDst) "CEST" else "EET"
+            else -> systemZdt.format(DateTimeFormatter.ofPattern("z"))
+        }
+
+        return "$tzCode $sign$absHours${minString}H"
+    }
+
     /**
      * NOAA Solar Equation Math
      * Computes exact sunrise, sunset, and solar noon for any airport location.
