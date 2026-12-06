@@ -51,7 +51,7 @@
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/icon_bezel_apple_navy_watermelon" />
+                android:resource="@drawable/tile_preview" />
         </service>
 
         <!-- Airport Selection Activity on Watch -->
