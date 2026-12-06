@@ -25,6 +25,7 @@ class AirportTileService : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         val airport = AirportRepository.getSelectedAirport(this)
         val solarTimes = AirportRepository.calculateSolarTimes(airport)
+        val theme = AirportRepository.getSelectedTheme(this)
 
         val deviceConfig = requestParams.deviceParameters
         val screenWidth = deviceConfig?.screenWidthDp ?: 225
@@ -54,16 +55,20 @@ class AirportTileService : TileService() {
 
         val dayFraction = ((solarTimes.sunsetMinutes - solarTimes.sunriseMinutes).toFloat() / 1440f).coerceIn(0.05f, 0.95f)
 
+        // Two-Tone Bezel Colors: Indicator = Day Arc, Track = Night Arc
         val progressColors = ProgressIndicatorColors(
-            argb(0xFF8ADDB7.toInt()),
-            argb(0xFF1C2A39.toInt())
+            argb(theme.dayColor),
+            argb(theme.nightColor)
         )
+
+        val sunriseStr = "${(solarTimes.sunriseMinutes / 60).toString().padStart(2, '0')}:${(solarTimes.sunriseMinutes % 60).toString().padStart(2, '0')}"
+        val sunsetStr = "${(solarTimes.sunsetMinutes / 60).toString().padStart(2, '0')}:${(solarTimes.sunsetMinutes % 60).toString().padStart(2, '0')}"
 
         val layout = PrimaryLayout.Builder(deviceParameters)
             .setPrimaryLabelTextContent(
                 Text.Builder(this, "${airport.code} • ${airport.city}")
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                    .setColor(argb(0xFF8ADDB7.toInt()))
+                    .setColor(argb(theme.accentColor))
                     .build()
             )
             .setContent(
@@ -72,7 +77,7 @@ class AirportTileService : TileService() {
                         CircularProgressIndicator.Builder()
                             .setProgress(dayFraction)
                             .setCircularProgressIndicatorColors(progressColors)
-                            .setStrokeWidth(8f)
+                            .setStrokeWidth(12f)
                             .build()
                     )
                     .addContent(
@@ -84,13 +89,9 @@ class AirportTileService : TileService() {
                                     .build()
                             )
                             .addContent(
-                                Text.Builder(
-                                    this,
-                                    if (solarTimes.isDaytimeNow) "DAYTIME • SUNSET ${(solarTimes.sunsetMinutes / 60)}:${(solarTimes.sunsetMinutes % 60).toString().padStart(2, '0')}"
-                                    else "NIGHTTIME • SUNRISE ${(solarTimes.sunriseMinutes / 60)}:${(solarTimes.sunriseMinutes % 60).toString().padStart(2, '0')}"
-                                )
+                                Text.Builder(this, "☀️ $sunriseStr   🌙 $sunsetStr")
                                     .setTypography(Typography.TYPOGRAPHY_CAPTION1)
-                                    .setColor(argb(0xFF9EA2A8.toInt()))
+                                    .setColor(argb(0xFFB8BEC6.toInt()))
                                     .build()
                             )
                             .build()
@@ -105,7 +106,7 @@ class AirportTileService : TileService() {
             .setSecondaryLabelTextContent(
                 Text.Builder(this, "Tap to Select Airport")
                     .setTypography(Typography.TYPOGRAPHY_CAPTION2)
-                    .setColor(argb(0xFF6E7882.toInt()))
+                    .setColor(argb(0xFF78808A.toInt()))
                     .build()
             )
             .build()

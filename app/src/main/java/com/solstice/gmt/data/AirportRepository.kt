@@ -21,6 +21,14 @@ data class Airport(
     val zoneId: String
 )
 
+data class ColorwayTheme(
+    val id: String,
+    val name: String,
+    val nightColor: Int,
+    val dayColor: Int,
+    val accentColor: Int
+)
+
 data class SolarTimes(
     val sunriseMinutes: Int, // minutes from midnight
     val sunsetMinutes: Int,  // minutes from midnight
@@ -32,9 +40,26 @@ data class SolarTimes(
 object AirportRepository {
     private const val PREFS_NAME = "solstice_airport_prefs"
     private const val KEY_SELECTED_AIRPORT = "selected_airport_code"
+    private const val KEY_SELECTED_COLORWAY = "selected_colorway_id"
     private const val DEFAULT_AIRPORT_CODE = "DEN"
+    private const val DEFAULT_COLORWAY_ID = "apple_navy_watermelon"
 
     val REGIONS = listOf("Americas", "Europe", "Asia & Pacific", "Middle East & Africa")
+
+    val COLORWAY_THEMES = listOf(
+        ColorwayTheme("apple_navy_watermelon", "Navy Blue / Watermelon", 0xFF1C2A39.toInt(), 0xFFE64C4C.toInt(), 0xFFFFD166.toInt()),
+        ColorwayTheme("apple_slate_watermelon", "Slate / Watermelon", 0xFF2B2E33.toInt(), 0xFFE64C4C.toInt(), 0xFF4ECDC4.toInt()),
+        ColorwayTheme("apple_slate_navy", "Slate / Navy Blue", 0xFF2B2E33.toInt(), 0xFF2A52BE.toInt(), 0xFFFF6B6B.toInt()),
+        ColorwayTheme("pixel_moonstone", "Pixel Moonstone", 0xFF3F434E.toInt(), 0xFFB5BFD6.toInt(), 0xFFAEA4E2.toInt()),
+        ColorwayTheme("pixel_ivy", "Pixel Ivy", 0xFF434A43.toInt(), 0xFFC7D7CB.toInt(), 0xFFCBE99F.toInt()),
+        ColorwayTheme("pixel_porcelain", "Pixel Porcelain", 0xFF47443C.toInt(), 0xFFDFD4BE.toInt(), 0xFFE1E797.toInt()),
+        ColorwayTheme("pixel_iris", "Pixel Iris", 0xFF3D4929.toInt(), 0xFF9FAEEF.toInt(), 0xFFCCE26C.toInt()),
+        ColorwayTheme("pixel_jade", "Pixel Jade", 0xFF394432.toInt(), 0xFFC0D69A.toInt(), 0xFFE2C87D.toInt()),
+        ColorwayTheme("pixel_indigo", "Pixel Indigo", 0xFF353F6B.toInt(), 0xFF84ABF8.toInt(), 0xFFF19BE7.toInt()),
+        ColorwayTheme("pixel_peony", "Pixel Peony", 0xFF6B3346.toInt(), 0xFFF27A84.toInt(), 0xFFB69FF9.toInt()),
+        ColorwayTheme("classic_cola", "Coca-Cola Classic", 0xFF0B0B0D.toInt(), 0xFFA81B24.toInt(), 0xFFFFFFFF.toInt()),
+        ColorwayTheme("blue_cola", "Pepsi", 0xFF1C3B82.toInt(), 0xFF8B2224.toInt(), 0xFFFFFFFF.toInt())
+    )
 
     val ALL_AIRPORTS = listOf(
         // Americas
@@ -108,6 +133,17 @@ object AirportRepository {
     fun setSelectedAirport(context: Context, airportCode: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_SELECTED_AIRPORT, airportCode).apply()
+    }
+
+    fun getSelectedTheme(context: Context): ColorwayTheme {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val id = prefs.getString(KEY_SELECTED_COLORWAY, DEFAULT_COLORWAY_ID) ?: DEFAULT_COLORWAY_ID
+        return COLORWAY_THEMES.find { it.id.equals(id, ignoreCase = true) } ?: COLORWAY_THEMES.first()
+    }
+
+    fun setSelectedTheme(context: Context, themeId: String) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_SELECTED_COLORWAY, themeId).apply()
     }
 
     /**
