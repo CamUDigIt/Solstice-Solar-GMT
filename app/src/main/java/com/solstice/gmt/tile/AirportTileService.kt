@@ -24,6 +24,7 @@ class AirportTileService : TileService() {
         val airport = AirportRepository.getSelectedAirport(this)
         val solarTimes = AirportRepository.calculateSolarTimes(airport)
         val relativeOffsetStr = AirportRepository.getWatchRelativeOffsetString(airport)
+        val utcOffsetStr = AirportRepository.getUtcOffsetString(airport)
         val theme = AirportRepository.getSelectedTheme(this)
 
         val deviceConfig = requestParams.deviceParameters
@@ -52,13 +53,23 @@ class AirportTileService : TileService() {
             )
             .build()
 
-        val layout = PrimaryLayout.Builder(deviceParameters)
-            .setPrimaryLabelTextContent(
+        val headerColumn = LayoutElementBuilders.Column.Builder()
+            .addContent(
                 Text.Builder(this, "${airport.code} • ${airport.city}")
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
                     .setColor(argb(theme.accentColor))
                     .build()
             )
+            .addContent(
+                Text.Builder(this, "${airport.country} • $utcOffsetStr")
+                    .setTypography(Typography.TYPOGRAPHY_TITLE3)
+                    .setColor(argb(0xFFB8BEC6.toInt()))
+                    .build()
+            )
+            .build()
+
+        val layout = PrimaryLayout.Builder(deviceParameters)
+            .setPrimaryLabelTextContent(headerColumn)
             .setContent(
                 LayoutElementBuilders.Column.Builder()
                     .addContent(
@@ -78,12 +89,6 @@ class AirportTileService : TileService() {
                             .setClickable(openPickerClick)
                             .build()
                     )
-                    .build()
-            )
-            .setSecondaryLabelTextContent(
-                Text.Builder(this, "Tap to Select Airport")
-                    .setTypography(Typography.TYPOGRAPHY_CAPTION2)
-                    .setColor(argb(0xFF78808A.toInt()))
                     .build()
             )
             .build()
