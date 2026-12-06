@@ -74,7 +74,7 @@ class AirportTileService : TileService() {
                 LayoutElementBuilders.Column.Builder()
                     .addContent(
                         Text.Builder(this, solarTimes.localFormattedTime)
-                            .setTypography(Typography.TYPOGRAPHY_TITLE3)
+                            .setTypography(Typography.TYPOGRAPHY_TITLE1)
                             .setColor(argb(0xFFFFFFFF.toInt()))
                             .build()
                     )
