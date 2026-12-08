@@ -689,15 +689,31 @@ public class WatchFace {
      * area underneath open any app.
      */
     static void tapSlot(int id, String name, int x, int y, int w, int h, String provider) {
-        open("ComplicationSlot slotId=\"%d\" displayName=\"%s\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" supportedTypes=\"EMPTY\"",
-                id, name, x, y, w, h);
-        line("<DefaultProviderPolicy defaultSystemProvider=\"EMPTY\" defaultSystemProviderType=\"EMPTY\"/>");
+        List<String> types = List.of("SHORT_TEXT", "MONOCHROMATIC_IMAGE", "SMALL_IMAGE", "EMPTY");
+        open("ComplicationSlot slotId=\"%d\" displayName=\"%s\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" supportedTypes=\"%s\"",
+                id, name, x, y, w, h, String.join(" ", types));
+        line("<DefaultProviderPolicy defaultSystemProvider=\"%s\" defaultSystemProviderType=\"%s\"/>", provider, provider.equals("EMPTY") ? "EMPTY" : "SHORT_TEXT");
         line("<BoundingRoundBox x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" cornerRadius=\"8\"/>", w, h);
-        open("Complication type=\"EMPTY\"");
-        open("PartDraw x=\"0\" y=\"0\" width=\"%d\" height=\"%d\"", w, h);
-        line("<RoundRectangle x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" cornerRadiusX=\"8\" cornerRadiusY=\"8\"><Fill color=\"#00000000\"/></RoundRectangle>", w, h);
-        close("PartDraw");
-        close("Complication");
+        for (String t : types) {
+            open("Complication type=\"%s\"", t);
+            open("PartDraw x=\"0\" y=\"0\" width=\"%d\" height=\"%d\"", w, h);
+            line("<RoundRectangle x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" cornerRadiusX=\"8\" cornerRadiusY=\"8\"><Fill color=\"#00000000\"/></RoundRectangle>", w, h);
+            close("PartDraw");
+            if (t.equals("MONOCHROMATIC_IMAGE") || t.equals("SMALL_IMAGE")) {
+                open("PartImage x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" alpha=\"0\"", w, h);
+                line("<Image resource=\"[COMPLICATION.%s]\"/>", t.equals("MONOCHROMATIC_IMAGE") ? "MONOCHROMATIC_IMAGE" : "SMALL_IMAGE");
+                close("PartImage");
+            } else if (t.equals("SHORT_TEXT")) {
+                open("PartText x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" alpha=\"0\"", w, h);
+                open("Text align=\"CENTER\"");
+                open(font(24, "NORMAL", "#00000000"));
+                line("<Template>%%s<Parameter expression=\"[COMPLICATION.TEXT]\"/></Template>");
+                close("Font");
+                close("Text");
+                close("PartText");
+            }
+            close("Complication");
+        }
         close("ComplicationSlot");
     }
 
