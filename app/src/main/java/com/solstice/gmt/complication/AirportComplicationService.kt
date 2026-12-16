@@ -2,13 +2,15 @@ package com.solstice.gmt.complication
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.icu.util.TimeZone
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
-import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import androidx.wear.watchface.complications.data.TimeFormatComplicationText
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
+import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.solstice.gmt.data.AirportRepository
 import com.solstice.gmt.ui.AirportPickerActivity
 
@@ -25,7 +27,7 @@ class AirportComplicationService : ComplicationDataSourceService() {
             ComplicationType.SHORT_TEXT -> {
                 ShortTextComplicationData.Builder(
                     text = PlainComplicationText.Builder("14:32").build(),
-                    contentDescription = PlainComplicationText.Builder("Airport Time").build()
+                    contentDescription = PlainComplicationText.Builder("Selected Airport Time").build()
                 )
                     .setTitle(PlainComplicationText.Builder("DEN").build())
                     .setTapAction(tapIntent)
@@ -33,10 +35,10 @@ class AirportComplicationService : ComplicationDataSourceService() {
             }
             ComplicationType.LONG_TEXT -> {
                 LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("DEN Denver • 14:32").build(),
-                    contentDescription = PlainComplicationText.Builder("Airport Time").build()
+                    text = PlainComplicationText.Builder("14:32").build(),
+                    contentDescription = PlainComplicationText.Builder("Selected Airport Time").build()
                 )
-                    .setTitle(PlainComplicationText.Builder("Denver").build())
+                    .setTitle(PlainComplicationText.Builder("DEN · Denver").build())
                     .setTapAction(tapIntent)
                     .build()
             }
@@ -49,7 +51,9 @@ class AirportComplicationService : ComplicationDataSourceService() {
         listener: ComplicationRequestListener
     ) {
         val airport = AirportRepository.getSelectedAirport(this)
-        val solarTimes = AirportRepository.calculateSolarTimes(airport)
+        val liveAirportTime = TimeFormatComplicationText.Builder("HH:mm")
+            .setTimeZone(TimeZone.getTimeZone(airport.zoneId))
+            .build()
 
         val tapIntent = PendingIntent.getActivity(
             this,
@@ -61,7 +65,7 @@ class AirportComplicationService : ComplicationDataSourceService() {
         val complicationData = when (request.complicationType) {
             ComplicationType.SHORT_TEXT -> {
                 ShortTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder(solarTimes.localFormattedTime).build(),
+                    text = liveAirportTime,
                     contentDescription = PlainComplicationText.Builder("${airport.name} Time").build()
                 )
                     .setTitle(PlainComplicationText.Builder(airport.code).build())
@@ -70,10 +74,10 @@ class AirportComplicationService : ComplicationDataSourceService() {
             }
             ComplicationType.LONG_TEXT -> {
                 LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("${airport.code} ${airport.city} • ${solarTimes.localFormattedTime}").build(),
+                    text = liveAirportTime,
                     contentDescription = PlainComplicationText.Builder("${airport.name} Time").build()
                 )
-                    .setTitle(PlainComplicationText.Builder(airport.city).build())
+                    .setTitle(PlainComplicationText.Builder("${airport.code} · ${airport.city}").build())
                     .setTapAction(tapIntent)
                     .build()
             }

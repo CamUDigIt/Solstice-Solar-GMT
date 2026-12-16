@@ -7,7 +7,8 @@
     <!-- Standalone Wear OS Watch Face, Tile & Complication Package -->
     <application
         android:allowBackup="true"
-        android:icon="@drawable/icon_bezel_apple_navy_watermelon"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:hasCode="true"
         tools:ignore="HasCode"
@@ -25,26 +26,26 @@
         <service
             android:name="com.solstice.gmt.complication.AirportComplicationService"
             android:exported="true"
-            android:icon="@drawable/icon_bezel_apple_navy_watermelon"
-            android:label="Selected Airport Time"
+            android:icon="@drawable/ic_tile_gmt"
+            android:label="Solstice GMT"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
-                android:value="SHORT_TEXT,LONG_TEXT,RANGED_VALUE" />
+                android:value="SHORT_TEXT,LONG_TEXT" />
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
-                android:value="60" />
+                android:value="1800" />
         </service>
 
-        <!-- 24-Hour Solar Airport Tile Service -->
+        <!-- Airport GMT Time Tile Service -->
         <service
             android:name="com.solstice.gmt.tile.AirportTileService"
             android:exported="true"
-            android:icon="@drawable/icon_bezel_apple_navy_watermelon"
-            android:label="Airport Solar 24H"
+            android:icon="@mipmap/ic_launcher"
+            android:label="Solstice GMT"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
@@ -54,11 +55,11 @@
                 android:resource="@drawable/tile_preview" />
         </service>
 
-        <!-- Airport Selection Activity on Watch -->
+        <!-- Standalone Airport Picker Activity on Watch -->
         <activity
             android:name="com.solstice.gmt.ui.AirportPickerActivity"
             android:exported="true"
-            android:label="Select Airport"
+            android:launchMode="singleTop"
             android:theme="@android:style/Theme.DeviceDefault">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer two-tone Solstice solar bezel ring (centered at 54,54, outer R=31, inner R=22) -->
+    <!-- Day arc (top half: Watermelon #E64C4C) -->
+    <path
+        android:fillColor="#E64C4C"
+        android:pathData="M23,54 A31,31 0 1,1 85,54 L76,54 A22,22 0 1,0 32,54 Z" />
+
+    <!-- Night arc (bottom half: Navy #1C2A39) -->
+    <path
+        android:fillColor="#1C2A39"
+        android:pathData="M85,54 A31,31 0 1,1 23,54 L32,54 A22,22 0 1,0 76,54 Z" />
+
+    <!-- Subtle inner dial gradient base -->
+    <path
+        android:fillColor="#11161F"
+        android:pathData="M54,32 A22,22 0 1,1 53.99,32 Z" />
+
+    <!-- Crisp 12 o'clock bezel triangle pip -->
+    <path
+        android:fillColor="#F1F2F4"
+        android:pathData="M54,30.2 L50.6,24.4 L57.4,24.4 Z" />
+
+    <!-- Subtle bezel hour pips at 3, 6, 9 -->
+    <path
+        android:fillColor="#E2DEC2"
+        android:pathData="M80.5,52.5 A1.5,1.5 0 1,1 80.49,52.5 Z" />
+    <path
+        android:fillColor="#E2DEC2"
+        android:pathData="M54,79 A1.5,1.5 0 1,1 53.99,79 Z" />
+    <path
+        android:fillColor="#E2DEC2"
+        android:pathData="M27.5,52.5 A1.5,1.5 0 1,1 27.49,52.5 Z" />
+
+    <!-- Subtle meridian & equator globe lines inside dial -->
+    <path
+        android:pathData="M54,36 A18,18 0 1,1 53.99,36 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#3A4556" />
+    <path
+        android:pathData="M54,36 C61,42 61,66 54,72 C47,66 47,42 54,36 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#3A4556" />
+    <path
+        android:pathData="M36,54 L72,54"
+        android:strokeWidth="1.2"
+        android:strokeColor="#3A4556" />
+
+    <!-- Straight red GMT watch hand sweeping toward ~1:30 (no arrowhead) -->
+    <path
+        android:pathData="M54,54 L67,41"
+        android:strokeWidth="3.0"
+        android:strokeColor="#E64C4C"
+        android:strokeLineCap="round" />
+
+    <!-- Subtle thin steel rim around bezel -->
+    <path
+        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z"
+        android:strokeWidth="1.0"
+        android:strokeColor="#4DFFFFFF" />
+
+    <!-- Center watch pinion -->
+    <path
+        android:fillColor="#E2E6EC"
+        android:pathData="M54,50.5 A3.5,3.5 0 1,1 53.99,50.5 Z" />
+    <path
+        android:fillColor="#E64C4C"
+        android:pathData="M54,52.2 A1.8,1.8 0 1,1 53.99,52.2 Z" />
+</vector>

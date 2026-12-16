@@ -30,11 +30,17 @@ data class ColorwayTheme(
 )
 
 data class SolarTimes(
-    val sunriseMinutes: Int, // minutes from midnight
-    val sunsetMinutes: Int,  // minutes from midnight
+    val sunriseMinutes: Int, // minutes from midnight at airport
+    val sunsetMinutes: Int,  // minutes from midnight at airport
     val solarNoonMinutes: Int,
     val isDaytimeNow: Boolean,
-    val localFormattedTime: String
+    val airportFormattedTime: String
+)
+
+data class NextSolarEvent(
+    val label: String,         // "Sunrise" or "Sunset"
+    val formattedTime: String, // "HH:mm" in airport's timezone
+    val eventInstant: Instant
 )
 
 object AirportRepository {
@@ -44,7 +50,19 @@ object AirportRepository {
     private const val DEFAULT_AIRPORT_CODE = "DEN"
     private const val DEFAULT_COLORWAY_ID = "apple_navy_watermelon"
 
-    val REGIONS = listOf("Americas", "Europe", "Asia & Pacific", "Middle East & Africa")
+    // Matches WatchFace.RULES_FROM for consistent standard offset ordering
+    private val RULES_FROM: Instant = Instant.parse("2027-01-01T00:00:00Z")
+
+    // Exact geographic regions from tools/WatchFace.java (west to east, north to south)
+    val REGIONS = listOf(
+        "North America",
+        "Latin America & Caribbean",
+        "Europe & UTC",
+        "Africa",
+        "Middle East & Central Asia",
+        "Asia",
+        "Oceania & Pacific"
+    )
 
     val COLORWAY_THEMES = listOf(
         ColorwayTheme("apple_navy_watermelon", "Navy Blue / Watermelon", 0xFF1C2A39.toInt(), 0xFFE64C4C.toInt(), 0xFFFFD166.toInt()),
@@ -61,78 +79,140 @@ object AirportRepository {
         ColorwayTheme("blue_cola", "Pepsi", 0xFF1C3B82.toInt(), 0xFF8B2224.toInt(), 0xFFFFFFFF.toInt())
     )
 
+    // Exact 91 airport/UTC entries from tools/WatchFace.java
     val ALL_AIRPORTS = listOf(
-        // Americas
-        Airport("DEN", "Denver International", "Denver", "United States", "Americas", 39.8561, -104.6737, "America/Denver"),
-        Airport("JFK", "John F. Kennedy", "New York", "United States", "Americas", 40.6413, -73.7781, "America/New_York"),
-        Airport("LAX", "Los Angeles International", "Los Angeles", "United States", "Americas", 33.9416, -118.4085, "America/Los_Angeles"),
-        Airport("ORD", "O'Hare International", "Chicago", "United States", "Americas", 41.9742, -87.9073, "America/Chicago"),
-        Airport("SFO", "San Francisco International", "San Francisco", "United States", "Americas", 37.6213, -122.3790, "America/Los_Angeles"),
-        Airport("MIA", "Miami International", "Miami", "United States", "Americas", 25.7959, -80.2870, "America/New_York"),
-        Airport("DFW", "Dallas/Fort Worth", "Dallas", "United States", "Americas", 32.8998, -97.0403, "America/Chicago"),
-        Airport("SEA", "Seattle-Tacoma", "Seattle", "United States", "Americas", 47.4502, -122.3088, "America/Los_Angeles"),
-        Airport("BOS", "Logan International", "Boston", "United States", "Americas", 42.3656, -71.0096, "America/New_York"),
-        Airport("YVR", "Vancouver International", "Vancouver", "Canada", "Americas", 49.1967, -123.1815, "America/Vancouver"),
-        Airport("YYZ", "Toronto Pearson", "Toronto", "Canada", "Americas", 43.6777, -79.6248, "America/Toronto"),
-        Airport("MEX", "Mexico City International", "Mexico City", "Mexico", "Americas", 19.4363, -99.0721, "America/Mexico_City"),
-        Airport("GRU", "São Paulo/Guarulhos", "São Paulo", "Brazil", "Americas", -23.4356, -46.4731, "America/Sao_Paulo"),
-        Airport("EZE", "Ministro Pistarini", "Buenos Aires", "Argentina", "Americas", -34.8222, -58.5358, "America/Argentina/Buenos_Aires"),
+        // North America (21)
+        Airport("HNL", "Daniel K. Inouye International", "Honolulu", "United States", "North America", 21.32, -157.92, "Pacific/Honolulu"),
+        Airport("ANC", "Ted Stevens Anchorage", "Anchorage", "United States", "North America", 61.17, -149.99, "America/Anchorage"),
+        Airport("LAS", "Harry Reid International", "Las Vegas", "United States", "North America", 36.08, -115.15, "America/Los_Angeles"),
+        Airport("LAX", "Los Angeles International", "Los Angeles", "United States", "North America", 33.94, -118.41, "America/Los_Angeles"),
+        Airport("SFO", "San Francisco International", "San Francisco", "United States", "North America", 37.62, -122.38, "America/Los_Angeles"),
+        Airport("SEA", "Seattle-Tacoma International", "Seattle", "United States", "North America", 47.45, -122.31, "America/Los_Angeles"),
+        Airport("DEN", "Denver International", "Denver", "United States", "North America", 39.86, -104.67, "America/Denver"),
+        Airport("PHX", "Phoenix Sky Harbor", "Phoenix", "United States", "North America", 33.43, -112.01, "America/Phoenix"),
+        Airport("YVR", "Vancouver International", "Vancouver", "Canada", "North America", 49.19, -123.18, "America/Vancouver"),
+        Airport("ORD", "O'Hare International", "Chicago", "United States", "North America", 41.97, -87.91, "America/Chicago"),
+        Airport("DFW", "Dallas/Fort Worth", "Dallas", "United States", "North America", 32.90, -97.04, "America/Chicago"),
+        Airport("IAH", "George Bush Intercontinental", "Houston", "United States", "North America", 29.98, -95.34, "America/Chicago"),
+        Airport("ATL", "Hartsfield-Jackson Atlanta", "Atlanta", "United States", "North America", 33.64, -84.43, "America/New_York"),
+        Airport("BOS", "Logan International", "Boston", "United States", "North America", 42.36, -71.01, "America/New_York"),
+        Airport("MIA", "Miami International", "Miami", "United States", "North America", 25.79, -80.29, "America/New_York"),
+        Airport("YUL", "Montréal-Trudeau", "Montreal", "Canada", "North America", 45.47, -73.74, "America/Toronto"),
+        Airport("JFK", "John F. Kennedy", "New York", "United States", "North America", 40.64, -73.78, "America/New_York"),
+        Airport("MCO", "Orlando International", "Orlando", "United States", "North America", 28.43, -81.31, "America/New_York"),
+        Airport("YYZ", "Toronto Pearson", "Toronto", "Canada", "North America", 43.68, -79.63, "America/Toronto"),
+        Airport("IAD", "Dulles International", "Washington", "United States", "North America", 38.95, -77.46, "America/New_York"),
+        Airport("YYT", "St. John's International", "St. John's", "Canada", "North America", 47.62, -52.75, "America/St_Johns"),
 
-        // Europe
-        Airport("LHR", "Heathrow Airport", "London", "United Kingdom", "Europe", 51.4700, -0.4543, "Europe/London"),
-        Airport("CDG", "Charles de Gaulle", "Paris", "France", "Europe", 49.0097, 2.5479, "Europe/Paris"),
-        Airport("FRA", "Frankfurt Airport", "Frankfurt", "Germany", "Europe", 50.0379, 8.5622, "Europe/Berlin"),
-        Airport("AMS", "Schiphol Airport", "Amsterdam", "Netherlands", "Europe", 52.3105, 4.7683, "Europe/Amsterdam"),
-        Airport("MAD", "Adolfo Suárez Barajas", "Madrid", "Spain", "Europe", 40.4839, -3.5680, "Europe/Madrid"),
-        Airport("FCO", "Leonardo da Vinci", "Rome", "Italy", "Europe", 41.8003, 12.2389, "Europe/Rome"),
-        Airport("ZRH", "Zurich Airport", "Zurich", "Switzerland", "Europe", 47.4582, 8.5555, "Europe/Zurich"),
-        Airport("VIE", "Vienna International", "Vienna", "Austria", "Europe", 48.1103, 16.5697, "Europe/Vienna"),
-        Airport("ATH", "Athens International", "Athens", "Greece", "Europe", 37.9364, 23.9472, "Europe/Athens"),
-        Airport("OSL", "Oslo Gardermoen", "Oslo", "Norway", "Europe", 60.1975, 11.1004, "Europe/Oslo"),
-        Airport("CPH", "Copenhagen Airport", "Copenhagen", "Denmark", "Europe", 55.6180, 12.6508, "Europe/Copenhagen"),
-        Airport("ARN", "Stockholm Arlanda", "Stockholm", "Sweden", "Europe", 59.6498, 17.9238, "Europe/Stockholm"),
-        Airport("DUB", "Dublin Airport", "Dublin", "Ireland", "Europe", 53.4264, -6.2499, "Europe/Dublin"),
+        // Latin America & Caribbean (10)
+        Airport("MEX", "Mexico City International", "Mexico City", "Mexico", "Latin America & Caribbean", 19.44, -99.07, "America/Mexico_City"),
+        Airport("BOG", "El Dorado International", "Bogota", "Colombia", "Latin America & Caribbean", 4.70, -74.15, "America/Bogota"),
+        Airport("CUN", "Cancún International", "Cancun", "Mexico", "Latin America & Caribbean", 21.04, -86.87, "America/Cancun"),
+        Airport("LIM", "Jorge Chávez International", "Lima", "Peru", "Latin America & Caribbean", -12.02, -77.11, "America/Lima"),
+        Airport("PTY", "Tocumen International", "Panama City", "Panama", "Latin America & Caribbean", 9.07, -79.38, "America/Panama"),
+        Airport("SJU", "Luis Muñoz Marín", "San Juan", "Puerto Rico", "Latin America & Caribbean", 18.44, -66.00, "America/Puerto_Rico"),
+        Airport("SCL", "Arturo Merino Benítez", "Santiago", "Chile", "Latin America & Caribbean", -33.39, -70.79, "America/Santiago"),
+        Airport("EZE", "Ministro Pistarini", "Buenos Aires", "Argentina", "Latin America & Caribbean", -34.82, -58.54, "America/Argentina/Buenos_Aires"),
+        Airport("GIG", "Galeão International", "Rio de Janeiro", "Brazil", "Latin America & Caribbean", -22.81, -43.25, "America/Sao_Paulo"),
+        Airport("GRU", "São Paulo/Guarulhos", "Sao Paulo", "Brazil", "Latin America & Caribbean", -23.43, -46.47, "America/Sao_Paulo"),
 
-        // Asia & Pacific
-        Airport("HND", "Haneda Airport", "Tokyo", "Japan", "Asia & Pacific", 35.5494, 139.7798, "Asia/Tokyo"),
-        Airport("NRT", "Narita International", "Tokyo", "Japan", "Asia & Pacific", 35.7720, 140.3929, "Asia/Tokyo"),
-        Airport("SIN", "Changi Airport", "Singapore", "Singapore", "Asia & Pacific", 1.3644, 103.9915, "Asia/Singapore"),
-        Airport("HKG", "Hong Kong International", "Hong Kong", "China", "Asia & Pacific", 22.3080, 113.9185, "Asia/Hong_Kong"),
-        Airport("ICN", "Incheon International", "Seoul", "South Korea", "Asia & Pacific", 37.4602, 126.4407, "Asia/Seoul"),
-        Airport("PEK", "Beijing Capital", "Beijing", "China", "Asia & Pacific", 40.0799, 116.6031, "Asia/Shanghai"),
-        Airport("PVG", "Shanghai Pudong", "Shanghai", "China", "Asia & Pacific", 31.1443, 121.8083, "Asia/Shanghai"),
-        Airport("TPE", "Taiwan Taoyuan", "Taipei", "Taiwan", "Asia & Pacific", 25.0797, 121.2342, "Asia/Taipei"),
-        Airport("BKK", "Suvarnabhumi Airport", "Bangkok", "Thailand", "Asia & Pacific", 13.6900, 100.7501, "Asia/Bangkok"),
-        Airport("KUL", "Kuala Lumpur International", "Kuala Lumpur", "Malaysia", "Asia & Pacific", 2.7456, 101.7099, "Asia/Kuala_Lumpur"),
-        Airport("DEL", "Indira Gandhi", "New Delhi", "India", "Asia & Pacific", 28.5562, 77.1000, "Asia/Kolkata"),
-        Airport("BOM", "Chhatrapati Shivaji", "Mumbai", "India", "Asia & Pacific", 19.0896, 72.8656, "Asia/Kolkata"),
-        Airport("SYD", "Sydney Kingsford Smith", "Sydney", "Australia", "Asia & Pacific", -33.9399, 151.1753, "Australia/Sydney"),
-        Airport("MEL", "Melbourne Airport", "Melbourne", "Australia", "Asia & Pacific", -37.6690, 144.8410, "Australia/Melbourne"),
-        Airport("AKL", "Auckland Airport", "Auckland", "New Zealand", "Asia & Pacific", -37.0082, 174.7850, "Pacific/Auckland"),
+        // Europe & UTC (17)
+        Airport("DUB", "Dublin Airport", "Dublin", "Ireland", "Europe & UTC", 53.43, -6.25, "Europe/Dublin"),
+        Airport("LIS", "Humberto Delgado", "Lisbon", "Portugal", "Europe & UTC", 38.77, -9.13, "Europe/Lisbon"),
+        Airport("LHR", "Heathrow Airport", "London", "United Kingdom", "Europe & UTC", 51.47, -0.45, "Europe/London"),
+        Airport("UTC", "Coordinated Universal Time", "Universal Time", "", "Europe & UTC", 0.0, 0.0, "UTC"),
+        Airport("AMS", "Schiphol Airport", "Amsterdam", "Netherlands", "Europe & UTC", 52.31, 4.76, "Europe/Amsterdam"),
+        Airport("BCN", "Barcelona-El Prat", "Barcelona", "Spain", "Europe & UTC", 41.30, 2.08, "Europe/Madrid"),
+        Airport("CPH", "Copenhagen Airport", "Copenhagen", "Denmark", "Europe & UTC", 55.62, 12.65, "Europe/Copenhagen"),
+        Airport("FRA", "Frankfurt Airport", "Frankfurt", "Germany", "Europe & UTC", 50.04, 8.56, "Europe/Berlin"),
+        Airport("MAD", "Adolfo Suárez Barajas", "Madrid", "Spain", "Europe & UTC", 40.49, -3.57, "Europe/Madrid"),
+        Airport("MUC", "Munich Airport", "Munich", "Germany", "Europe & UTC", 48.35, 11.79, "Europe/Berlin"),
+        Airport("CDG", "Charles de Gaulle", "Paris", "France", "Europe & UTC", 49.01, 2.55, "Europe/Paris"),
+        Airport("FCO", "Leonardo da Vinci", "Rome", "Italy", "Europe & UTC", 41.80, 12.25, "Europe/Rome"),
+        Airport("VIE", "Vienna International", "Vienna", "Austria", "Europe & UTC", 48.11, 16.57, "Europe/Vienna"),
+        Airport("ZRH", "Zurich Airport", "Zurich", "Switzerland", "Europe & UTC", 47.46, 8.55, "Europe/Zurich"),
+        Airport("ATH", "Athens International", "Athens", "Greece", "Europe & UTC", 37.94, 23.94, "Europe/Athens"),
+        Airport("IST", "Istanbul Airport", "Istanbul", "Turkey", "Europe & UTC", 41.26, 28.74, "Europe/Istanbul"),
+        Airport("SVO", "Sheremetyevo International", "Moscow", "Russia", "Europe & UTC", 55.97, 37.41, "Europe/Moscow"),
 
-        // Middle East & Africa
-        Airport("DXB", "Dubai International", "Dubai", "United Arab Emirates", "Middle East & Africa", 25.2532, 55.3657, "Asia/Dubai"),
-        Airport("DOH", "Hamad International", "Doha", "Qatar", "Middle East & Africa", 25.2731, 51.6081, "Asia/Qatar"),
-        Airport("AUH", "Zayed International", "Abu Dhabi", "United Arab Emirates", "Middle East & Africa", 24.4330, 54.6511, "Asia/Dubai"),
-        Airport("TLV", "Ben Gurion Airport", "Tel Aviv", "Israel", "Middle East & Africa", 32.0055, 34.8854, "Asia/Tel_Aviv"),
-        Airport("CAI", "Cairo International", "Cairo", "Egypt", "Middle East & Africa", 30.1219, 31.4056, "Africa/Cairo"),
-        Airport("JNB", "O.R. Tambo", "Johannesburg", "South Africa", "Middle East & Africa", -26.1367, 28.2411, "Africa/Johannesburg"),
-        Airport("CPT", "Cape Town International", "Cape Town", "South Africa", "Middle East & Africa", -33.9715, 18.6021, "Africa/Johannesburg")
+        // Africa (6)
+        Airport("LOS", "Murtala Muhammed", "Lagos", "Nigeria", "Africa", 6.58, 3.32, "Africa/Lagos"),
+        Airport("CAI", "Cairo International", "Cairo", "Egypt", "Africa", 30.12, 31.41, "Africa/Cairo"),
+        Airport("CPT", "Cape Town International", "Cape Town", "South Africa", "Africa", -33.97, 18.60, "Africa/Johannesburg"),
+        Airport("JNB", "O.R. Tambo", "Johannesburg", "South Africa", "Africa", -26.14, 28.24, "Africa/Johannesburg"),
+        Airport("ADD", "Bole International", "Addis Ababa", "Ethiopia", "Africa", 8.98, 38.80, "Africa/Addis_Ababa"),
+        Airport("NBO", "Jomo Kenyatta", "Nairobi", "Kenya", "Africa", -1.32, 36.93, "Africa/Nairobi"),
+
+        // Middle East & Central Asia (9)
+        Airport("DOH", "Hamad International", "Doha", "Qatar", "Middle East & Central Asia", 25.27, 51.61, "Asia/Qatar"),
+        Airport("JED", "King Abdulaziz", "Jeddah", "Saudi Arabia", "Middle East & Central Asia", 21.68, 39.16, "Asia/Riyadh"),
+        Airport("RUH", "King Khalid International", "Riyadh", "Saudi Arabia", "Middle East & Central Asia", 24.96, 46.70, "Asia/Riyadh"),
+        Airport("IKA", "Imam Khomeini", "Tehran", "Iran", "Middle East & Central Asia", 35.42, 51.15, "Asia/Tehran"),
+        Airport("AUH", "Zayed International", "Abu Dhabi", "UAE", "Middle East & Central Asia", 24.43, 54.65, "Asia/Dubai"),
+        Airport("DXB", "Dubai International", "Dubai", "UAE", "Middle East & Central Asia", 25.25, 55.36, "Asia/Dubai"),
+        Airport("KBL", "Kabul International", "Kabul", "Afghanistan", "Middle East & Central Asia", 34.57, 69.21, "Asia/Kabul"),
+        Airport("KHI", "Jinnah International", "Karachi", "Pakistan", "Middle East & Central Asia", 24.91, 67.16, "Asia/Karachi"),
+        Airport("TAS", "Tashkent International", "Tashkent", "Uzbekistan", "Middle East & Central Asia", 41.26, 69.28, "Asia/Tashkent"),
+
+        // Asia (20)
+        Airport("BLR", "Kempegowda International", "Bengaluru", "India", "Asia", 13.20, 77.71, "Asia/Kolkata"),
+        Airport("DEL", "Indira Gandhi", "Delhi", "India", "Asia", 28.56, 77.10, "Asia/Kolkata"),
+        Airport("BOM", "Chhatrapati Shivaji", "Mumbai", "India", "Asia", 19.09, 72.87, "Asia/Kolkata"),
+        Airport("KTM", "Tribhuvan International", "Kathmandu", "Nepal", "Asia", 27.70, 85.36, "Asia/Kathmandu"),
+        Airport("DAC", "Hazrat Shahjalal", "Dhaka", "Bangladesh", "Asia", 23.84, 90.40, "Asia/Dhaka"),
+        Airport("RGN", "Yangon International", "Yangon", "Myanmar", "Asia", 16.91, 96.13, "Asia/Yangon"),
+        Airport("BKK", "Suvarnabhumi Airport", "Bangkok", "Thailand", "Asia", 13.69, 100.75, "Asia/Bangkok"),
+        Airport("SGN", "Tan Son Nhat", "Ho Chi Minh City", "Vietnam", "Asia", 10.82, 106.66, "Asia/Ho_Chi_Minh"),
+        Airport("CGK", "Soekarno-Hatta", "Jakarta", "Indonesia", "Asia", -6.13, 106.66, "Asia/Jakarta"),
+        Airport("PEK", "Beijing Capital", "Beijing", "China", "Asia", 40.08, 116.58, "Asia/Shanghai"),
+        Airport("CAN", "Guangzhou Baiyun", "Guangzhou", "China", "Asia", 23.39, 113.30, "Asia/Shanghai"),
+        Airport("HKG", "Hong Kong International", "Hong Kong", "Hong Kong", "Asia", 22.31, 113.91, "Asia/Hong_Kong"),
+        Airport("KUL", "Kuala Lumpur International", "Kuala Lumpur", "Malaysia", "Asia", 2.75, 101.71, "Asia/Kuala_Lumpur"),
+        Airport("MNL", "Ninoy Aquino", "Manila", "Philippines", "Asia", 14.51, 121.02, "Asia/Manila"),
+        Airport("PVG", "Shanghai Pudong", "Shanghai", "China", "Asia", 31.14, 121.81, "Asia/Shanghai"),
+        Airport("SIN", "Changi Airport", "Singapore", "Singapore", "Asia", 1.36, 103.99, "Asia/Singapore"),
+        Airport("TPE", "Taiwan Taoyuan", "Taipei", "Taiwan", "Asia", 25.08, 121.23, "Asia/Taipei"),
+        Airport("KIX", "Kansai International", "Osaka", "Japan", "Asia", 34.43, 135.24, "Asia/Tokyo"),
+        Airport("ICN", "Incheon International", "Seoul", "South Korea", "Asia", 37.46, 126.44, "Asia/Seoul"),
+        Airport("HND", "Haneda Airport", "Tokyo", "Japan", "Asia", 35.55, 139.78, "Asia/Tokyo"),
+
+        // Oceania & Pacific (8)
+        Airport("PER", "Perth Airport", "Perth", "Australia", "Oceania & Pacific", -31.94, 115.97, "Australia/Perth"),
+        Airport("ADL", "Adelaide Airport", "Adelaide", "Australia", "Oceania & Pacific", -34.95, 138.53, "Australia/Adelaide"),
+        Airport("BNE", "Brisbane Airport", "Brisbane", "Australia", "Oceania & Pacific", -27.38, 153.12, "Australia/Brisbane"),
+        Airport("MEL", "Melbourne Airport", "Melbourne", "Australia", "Oceania & Pacific", -37.67, 144.84, "Australia/Melbourne"),
+        Airport("SYD", "Sydney Kingsford Smith", "Sydney", "Australia", "Oceania & Pacific", -33.95, 151.18, "Australia/Sydney"),
+        Airport("NOU", "La Tontouta", "Noumea", "New Caledonia", "Oceania & Pacific", -22.01, 166.21, "Pacific/Noumea"),
+        Airport("AKL", "Auckland Airport", "Auckland", "New Zealand", "Oceania & Pacific", -37.01, 174.79, "Pacific/Auckland"),
+        Airport("TBU", "Fua'amotu International", "Nuku'alofa", "Tonga", "Oceania & Pacific", -21.24, -175.15, "Pacific/Tongatapu")
     )
 
+    private fun standardOffsetMinutes(airport: Airport): Int {
+        val rules = ZoneId.of(airport.zoneId).rules
+        val next = rules.nextTransition(RULES_FROM)
+        val hasDst = next != null && next.instant.isBefore(RULES_FROM.plusSeconds(366L * 86400))
+        val offset = if (hasDst) rules.getStandardOffset(RULES_FROM) else rules.getOffset(RULES_FROM)
+        return offset.totalSeconds / 60
+    }
+
+    /** Matches WatchFace.regionAirports: sorted west to east by standard UTC offset, then A-Z by city. */
     fun getAirportsForRegion(region: String): List<Airport> {
-        return ALL_AIRPORTS.filter { it.region.equals(region, ignoreCase = true) }
+        return ALL_AIRPORTS
+            .filter { it.region.equals(region, ignoreCase = true) }
+            .sortedWith(compareBy<Airport> { standardOffsetMinutes(it) }.thenBy { it.city })
     }
 
     fun getSelectedAirport(context: Context): Airport {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val code = prefs.getString(KEY_SELECTED_AIRPORT, DEFAULT_AIRPORT_CODE) ?: DEFAULT_AIRPORT_CODE
-        return ALL_AIRPORTS.find { it.code.equals(code, ignoreCase = true) } ?: ALL_AIRPORTS.first()
+        return ALL_AIRPORTS.find { it.code.equals(code, ignoreCase = true) }
+            ?: ALL_AIRPORTS.find { it.code == DEFAULT_AIRPORT_CODE }
+            ?: ALL_AIRPORTS.first()
     }
 
     fun setSelectedAirport(context: Context, airportCode: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_SELECTED_AIRPORT, airportCode).apply()
+        prefs.edit().putString(KEY_SELECTED_AIRPORT, airportCode).commit()
     }
 
     fun getSelectedTheme(context: Context): ColorwayTheme {
@@ -146,17 +226,25 @@ object AirportRepository {
         prefs.edit().putString(KEY_SELECTED_COLORWAY, themeId).apply()
     }
 
-    fun getUtcOffsetString(airport: Airport, now: Instant = Instant.now()): String {
+    fun getAirportZoneOffsetSeconds(airport: Airport, now: Instant = Instant.now()): Int {
+        val zone = ZoneId.of(airport.zoneId)
+        return ZonedDateTime.ofInstant(now, zone).offset.totalSeconds
+    }
+
+    fun getAirportFormattedTime(airport: Airport, now: Instant = Instant.now()): String {
         val zone = ZoneId.of(airport.zoneId)
         val zdt = ZonedDateTime.ofInstant(now, zone)
-        val offset = zdt.offset
-        val totalSeconds = offset.totalSeconds
+        return zdt.format(DateTimeFormatter.ofPattern("HH:mm"))
+    }
+
+    fun getUtcOffsetString(airport: Airport, now: Instant = Instant.now()): String {
+        val totalSeconds = getAirportZoneOffsetSeconds(airport, now)
         val hours = totalSeconds / 3600
         val minutes = Math.abs((totalSeconds % 3600) / 60)
         val sign = if (totalSeconds < 0) "−" else "+"
         val absHours = Math.abs(hours)
         val minString = if (minutes == 0) "" else ":${minutes.toString().padStart(2, '0')}"
-        return "UTC $sign$absHours${minString}H"
+        return "UTC$sign$absHours$minString"
     }
 
     fun getWatchRelativeOffsetString(airport: Airport, now: Instant = Instant.now()): String {
@@ -164,9 +252,7 @@ object AirportRepository {
         val systemZdt = ZonedDateTime.ofInstant(now, systemZone)
         val systemOffsetSeconds = systemZdt.offset.totalSeconds
 
-        val airportZone = ZoneId.of(airport.zoneId)
-        val airportZdt = ZonedDateTime.ofInstant(now, airportZone)
-        val airportOffsetSeconds = airportZdt.offset.totalSeconds
+        val airportOffsetSeconds = getAirportZoneOffsetSeconds(airport, now)
 
         val diffMinutes = (airportOffsetSeconds - systemOffsetSeconds) / 60
         val diffHours = diffMinutes / 60
@@ -230,23 +316,76 @@ object AirportRepository {
         // Timezone offset in minutes
         val offsetMinutes = zdt.offset.totalSeconds / 60
 
-        // Solar noon in local minutes from midnight
-        val solarNoonMinutes = (720.0 - 4.0 * airport.lon - eqTime + offsetMinutes).toInt().coerceIn(0, 1439)
+        // Shift longitude by 360° across the date line (e.g. Tonga UTC+13 at -175.15°)
+        var lon = airport.lon
+        while (720.0 - 4.0 * lon + offsetMinutes > 1440.0) lon += 360.0
+        while (720.0 - 4.0 * lon + offsetMinutes < 0.0) lon -= 360.0
+
+        // Solar noon in airport local minutes from midnight
+        val solarNoonMinutes = (720.0 - 4.0 * lon - eqTime + offsetMinutes).toInt().coerceIn(0, 1439)
         val sunriseMinutes = (solarNoonMinutes - haMin).toInt().coerceIn(0, 1439)
         val sunsetMinutes = (solarNoonMinutes + haMin).toInt().coerceIn(0, 1439)
 
-        val currentLocalMinutes = zdt.hour * 60 + zdt.minute
-        val isDaytime = currentLocalMinutes in sunriseMinutes..sunsetMinutes
+        val currentAirportMinutes = zdt.hour * 60 + zdt.minute
+        val isDaytime = currentAirportMinutes in sunriseMinutes..sunsetMinutes
 
-        val formatter = DateTimeFormatter.ofPattern("HH:mm")
-        val formattedTime = zdt.format(formatter)
+        val formattedTime = zdt.format(DateTimeFormatter.ofPattern("HH:mm"))
 
         return SolarTimes(
             sunriseMinutes = sunriseMinutes,
             sunsetMinutes = sunsetMinutes,
             solarNoonMinutes = solarNoonMinutes,
             isDaytimeNow = isDaytime,
-            localFormattedTime = formattedTime
+            airportFormattedTime = formattedTime
         )
+    }
+
+    private fun formatMinutes(minutesFromMidnight: Int): String {
+        val clamped = minutesFromMidnight.coerceIn(0, 1439)
+        val h = (clamped / 60).toString().padStart(2, '0')
+        val m = (clamped % 60).toString().padStart(2, '0')
+        return "$h:$m"
+    }
+
+    /**
+     * Returns the next upcoming Sunrise or Sunset for the airport in its own timezone,
+     * or null for UTC (which has no physical location).
+     */
+    fun getNextSolarEvent(airport: Airport, now: Instant = Instant.now()): NextSolarEvent? {
+        if (airport.code.equals("UTC", ignoreCase = true)) return null
+
+        val zone = ZoneId.of(airport.zoneId)
+        val zdt = ZonedDateTime.ofInstant(now, zone)
+        val todaySolar = calculateSolarTimes(airport, now)
+        val currentMinutes = zdt.hour * 60 + zdt.minute
+
+        return when {
+            currentMinutes < todaySolar.sunriseMinutes -> {
+                val mins = todaySolar.sunriseMinutes
+                val eventInstant = zdt.toLocalDate()
+                    .atTime(mins / 60, mins % 60)
+                    .atZone(zone)
+                    .toInstant()
+                NextSolarEvent("Sunrise", formatMinutes(mins), eventInstant)
+            }
+            currentMinutes < todaySolar.sunsetMinutes -> {
+                val mins = todaySolar.sunsetMinutes
+                val eventInstant = zdt.toLocalDate()
+                    .atTime(mins / 60, mins % 60)
+                    .atZone(zone)
+                    .toInstant()
+                NextSolarEvent("Sunset", formatMinutes(mins), eventInstant)
+            }
+            else -> {
+                val tomorrowZdt = zdt.plusDays(1)
+                val tomorrowSolar = calculateSolarTimes(airport, tomorrowZdt.toInstant())
+                val mins = tomorrowSolar.sunriseMinutes
+                val eventInstant = tomorrowZdt.toLocalDate()
+                    .atTime(mins / 60, mins % 60)
+                    .atZone(zone)
+                    .toInstant()
+                NextSolarEvent("Sunrise", formatMinutes(mins), eventInstant)
+            }
+        }
     }
 }
