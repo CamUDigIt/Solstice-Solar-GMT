@@ -182,9 +182,9 @@ class AirportTileService : TileService() {
     /**
      * Inner dial layout sitting cleanly inside the 16dp 24-hour bezel ring with the destination
      * time anchored dead-center vertically and horizontally:
-     * - Top: Airport code pill button (`primaryContainer`) + UTC offset (`UTC+1`) below it
+     * - Top (at the UTC line): Combined airport code & UTC offset pill button (`tertiaryContainer`)
      * - Dead center: Hero live 24h clock
-     * - Bottom: City name pill button (`tertiaryContainer`) + plain relative offset (`MST +8H`) below it
+     * - Bottom: City name pill button (`primaryContainer`) + plain relative offset (`MST +8H`) below it
      */
     private fun MaterialScope.buildInnerDialContent(
         airportCode: String,
@@ -196,6 +196,12 @@ class AirportTileService : TileService() {
         onAirportClick: ModifiersBuilders.Clickable,
         onCityClick: ModifiersBuilders.Clickable
     ): LayoutElementBuilders.LayoutElement {
+        val airportUtcLabel = if (airportCode.equals("UTC", ignoreCase = true)) {
+            utcOffset
+        } else {
+            "$airportCode · $utcOffset"
+        }
+
         val airportButton = LayoutElementBuilders.Box.Builder()
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
@@ -204,13 +210,13 @@ class AirportTileService : TileService() {
                     .setClickable(onAirportClick)
                     .setSemantics(
                         ModifiersBuilders.Semantics.Builder()
-                            .setContentDescription("Change airport, currently $cityName $airportCode")
+                            .setContentDescription("Change airport, currently $cityName $airportCode, $utcOffset")
                             .setRole(ModifiersBuilders.SEMANTICS_ROLE_BUTTON)
                             .build()
                     )
                     .setBackground(
                         ModifiersBuilders.Background.Builder()
-                            .setColor(colorScheme.primaryContainer.prop)
+                            .setColor(colorScheme.tertiaryContainer.prop)
                             .setCorner(
                                 ModifiersBuilders.Corner.Builder()
                                     .setRadius(dp(16f))
@@ -226,8 +232,8 @@ class AirportTileService : TileService() {
                     )
                     .setPadding(
                         ModifiersBuilders.Padding.Builder()
-                            .setStart(dp(14f))
-                            .setEnd(dp(14f))
+                            .setStart(dp(12f))
+                            .setEnd(dp(12f))
                             .setTop(dp(4f))
                             .setBottom(dp(4f))
                             .build()
@@ -236,11 +242,12 @@ class AirportTileService : TileService() {
             )
             .addContent(
                 text(
-                    text = LayoutString(airportCode),
+                    text = LayoutString(airportUtcLabel),
                     typography = Typography.LABEL_MEDIUM,
-                    color = colorScheme.onPrimaryContainer,
+                    color = colorScheme.onTertiaryContainer,
                     scalable = false,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE
                 )
             )
             .build()
@@ -250,26 +257,16 @@ class AirportTileService : TileService() {
             .setHeight(expand())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_TOP)
-            .addContent(
-                LayoutElementBuilders.Column.Builder()
-                    .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                    .addContent(airportButton)
-                    .addContent(
-                        LayoutElementBuilders.Spacer.Builder()
-                            .setHeight(dp(3f))
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setPadding(
+                        ModifiersBuilders.Padding.Builder()
+                            .setTop(dp(19f))
                             .build()
-                    )
-                    .addContent(
-                        text(
-                            text = LayoutString(utcOffset),
-                            typography = Typography.LABEL_SMALL,
-                            color = colorScheme.tertiary,
-                            scalable = false,
-                            maxLines = 1
-                        )
                     )
                     .build()
             )
+            .addContent(airportButton)
             .build()
 
         val clockTypography = if (screenHeightDp >= 210) {
@@ -308,7 +305,7 @@ class AirportTileService : TileService() {
                     )
                     .setBackground(
                         ModifiersBuilders.Background.Builder()
-                            .setColor(colorScheme.tertiaryContainer.prop)
+                            .setColor(colorScheme.primaryContainer.prop)
                             .setCorner(
                                 ModifiersBuilders.Corner.Builder()
                                     .setRadius(dp(16f))
@@ -336,7 +333,7 @@ class AirportTileService : TileService() {
                 text(
                     text = LayoutString(cityName),
                     typography = Typography.LABEL_MEDIUM,
-                    color = colorScheme.onTertiaryContainer,
+                    color = colorScheme.onPrimaryContainer,
                     scalable = false,
                     maxLines = 1,
                     overflow = LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE

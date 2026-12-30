@@ -18,7 +18,7 @@ android {
         applicationId = "com.solstice.gmt"
         minSdk = 33
         targetSdk = 36
-        versionCode = 39
+        versionCode = 40
         versionName = "4.0.0"
     }
 
