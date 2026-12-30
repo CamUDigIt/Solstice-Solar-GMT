@@ -6,4 +6,7 @@ local.properties
 .idea/
 *.iml
 tools/out/
+*.jks
+*.keystore
+keystore.properties
 

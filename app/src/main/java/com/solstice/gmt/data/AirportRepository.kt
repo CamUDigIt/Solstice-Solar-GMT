@@ -1,10 +1,15 @@
 package com.solstice.gmt.data
 
 import android.content.Context
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.text.Normalizer
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
@@ -46,9 +51,31 @@ data class NextSolarEvent(
 object AirportRepository {
     private const val PREFS_NAME = "solstice_airport_prefs"
     private const val KEY_SELECTED_AIRPORT = "selected_airport_code"
+    private const val KEY_RECENT_AIRPORTS = "recent_airport_codes"
     private const val KEY_SELECTED_COLORWAY = "selected_colorway_id"
     private const val DEFAULT_AIRPORT_CODE = "DEN"
     private const val DEFAULT_COLORWAY_ID = "apple_navy_watermelon"
+    private const val WORLD_AIRPORTS_ASSET = "airports_world.tsv"
+    const val MAX_RECENT_AIRPORTS = 10
+
+    private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
+
+    private data class SearchEntry(
+        val airport: Airport,
+        val codeLower: String,
+        val cityNorm: String,
+        val nameNorm: String,
+        val countryNorm: String,
+        val isCurated: Boolean
+    )
+
+    @Volatile
+    private var cachedWorldMap: Map<String, Airport>? = null
+
+    @Volatile
+    private var cachedSearchIndex: List<SearchEntry>? = null
+
+    private val cacheLock = Any()
 
     // Matches WatchFace.RULES_FROM for consistent standard offset ordering
     private val RULES_FROM: Instant = Instant.parse("2027-01-01T00:00:00Z")
@@ -202,17 +229,175 @@ object AirportRepository {
             .sortedWith(compareBy<Airport> { standardOffsetMinutes(it) }.thenBy { it.city })
     }
 
+    private fun normalizeSearchText(input: String): String {
+        val decomposed = Normalizer.normalize(input, Normalizer.Form.NFD)
+        return DIACRITICS_REGEX.replace(decomposed, "").lowercase(Locale.ROOT).trim()
+    }
+
+    private fun ensureWorldIndexLoaded(context: Context) {
+        if (cachedWorldMap != null && cachedSearchIndex != null) return
+        synchronized(cacheLock) {
+            if (cachedWorldMap != null && cachedSearchIndex != null) return
+
+            val byCode = LinkedHashMap<String, Airport>(5600)
+            // Curated regional airports take precedence so they retain exact region and display names
+            for (airport in ALL_AIRPORTS) {
+                byCode[airport.code.uppercase(Locale.ROOT)] = airport
+            }
+
+            try {
+                context.applicationContext.assets.open(WORLD_AIRPORTS_ASSET).use { stream ->
+                    BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
+                        reader.forEachLine { line ->
+                            if (line.isBlank()) return@forEachLine
+                            val parts = line.split('\t')
+                            if (parts.size < 7) return@forEachLine
+                            val code = parts[0].trim().uppercase(Locale.ROOT)
+                            if (code.isEmpty() || byCode.containsKey(code)) return@forEachLine
+                            val lat = parts[4].toDoubleOrNull() ?: return@forEachLine
+                            val lon = parts[5].toDoubleOrNull() ?: return@forEachLine
+                            val zoneId = parts[6].trim()
+                            if (zoneId.isEmpty()) return@forEachLine
+                            byCode[code] = Airport(
+                                code = code,
+                                name = parts[1].trim(),
+                                city = parts[2].trim(),
+                                country = parts[3].trim(),
+                                region = "", // Searchable-only; not shown in the curated regional picker
+                                lat = lat,
+                                lon = lon,
+                                zoneId = zoneId
+                            )
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // Fall back gracefully to curated airports if asset is unavailable
+            }
+
+            val index = byCode.values.map { airport ->
+                SearchEntry(
+                    airport = airport,
+                    codeLower = airport.code.lowercase(Locale.ROOT),
+                    cityNorm = normalizeSearchText(airport.city),
+                    nameNorm = normalizeSearchText(airport.name),
+                    countryNorm = normalizeSearchText(airport.country),
+                    isCurated = airport.region.isNotEmpty()
+                )
+            }
+
+            cachedWorldMap = byCode
+            cachedSearchIndex = index
+        }
+    }
+
+    fun findAirportByCode(context: Context, code: String): Airport? {
+        ensureWorldIndexLoaded(context)
+        return cachedWorldMap?.get(code.trim().uppercase(Locale.ROOT))
+    }
+
+    /**
+     * Searches all worldwide international/commercial airports (plus curated hubs & UTC)
+     * by IATA airport code, city name, airport name, or country, ranked by match quality.
+     */
+    fun searchAirports(context: Context, rawQuery: String, limit: Int = 40): List<Airport> {
+        val q = normalizeSearchText(rawQuery)
+        if (q.isEmpty()) return emptyList()
+        ensureWorldIndexLoaded(context)
+        val index = cachedSearchIndex ?: return emptyList()
+
+        data class Scored(val entry: SearchEntry, val rank: Int)
+
+        val matches = ArrayList<Scored>()
+        for (entry in index) {
+            val rank = when {
+                entry.codeLower == q -> 0
+                entry.cityNorm == q -> 1
+                entry.codeLower.startsWith(q) -> 2
+                entry.cityNorm.startsWith(q) -> 3
+                containsWordPrefix(entry.cityNorm, q) -> 4
+                entry.nameNorm.startsWith(q) || containsWordPrefix(entry.nameNorm, q) -> 5
+                entry.cityNorm.contains(q) -> 6
+                entry.countryNorm.startsWith(q) -> 7
+                entry.nameNorm.contains(q) || entry.countryNorm.contains(q) -> 8
+                else -> -1
+            }
+            if (rank >= 0) {
+                matches.add(Scored(entry, rank))
+            }
+        }
+
+        matches.sortWith(
+            compareBy<Scored> { it.rank }
+                .thenByDescending { it.entry.isCurated }
+                .thenBy { it.entry.cityNorm }
+                .thenBy { it.entry.codeLower }
+        )
+
+        return matches.take(limit).map { it.entry.airport }
+    }
+
+    private fun containsWordPrefix(text: String, query: String): Boolean {
+        var idx = text.indexOf(query)
+        while (idx > 0) {
+            val prev = text[idx - 1]
+            if (prev == ' ' || prev == '-' || prev == '/' || prev == '\'') return true
+            idx = text.indexOf(query, idx + 1)
+        }
+        return false
+    }
+
     fun getSelectedAirport(context: Context): Airport {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val code = prefs.getString(KEY_SELECTED_AIRPORT, DEFAULT_AIRPORT_CODE) ?: DEFAULT_AIRPORT_CODE
-        return ALL_AIRPORTS.find { it.code.equals(code, ignoreCase = true) }
+        return findAirportByCode(context, code)
             ?: ALL_AIRPORTS.find { it.code == DEFAULT_AIRPORT_CODE }
             ?: ALL_AIRPORTS.first()
     }
 
-    fun setSelectedAirport(context: Context, airportCode: String) {
+    fun getRecentAirports(context: Context): List<Airport> {
+        ensureWorldIndexLoaded(context)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_SELECTED_AIRPORT, airportCode).commit()
+        val raw = prefs.getString(KEY_RECENT_AIRPORTS, null)
+        val codes = if (raw.isNullOrBlank()) {
+            listOf(getSelectedAirport(context).code)
+        } else {
+            raw.split(',').map { it.trim().uppercase(Locale.ROOT) }.filter { it.isNotEmpty() }
+        }
+        val resolved = LinkedHashMap<String, Airport>()
+        for (code in codes) {
+            val airport = findAirportByCode(context, code)
+            if (airport != null && !resolved.containsKey(airport.code)) {
+                resolved[airport.code] = airport
+                if (resolved.size >= MAX_RECENT_AIRPORTS) break
+            }
+        }
+        if (resolved.isEmpty()) {
+            val current = getSelectedAirport(context)
+            resolved[current.code] = current
+        }
+        return resolved.values.toList()
+    }
+
+    fun setSelectedAirport(context: Context, airportCode: String) {
+        val normalized = airportCode.trim().uppercase(Locale.ROOT)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val existingRaw = prefs.getString(KEY_RECENT_AIRPORTS, null)
+        val updatedRecents = ArrayList<String>(MAX_RECENT_AIRPORTS + 1)
+        updatedRecents.add(normalized)
+        if (!existingRaw.isNullOrBlank()) {
+            for (item in existingRaw.split(',')) {
+                val c = item.trim().uppercase(Locale.ROOT)
+                if (c.isNotEmpty() && c != normalized) {
+                    updatedRecents.add(c)
+                    if (updatedRecents.size >= MAX_RECENT_AIRPORTS) break
+                }
+            }
+        }
+        prefs.edit()
+            .putString(KEY_SELECTED_AIRPORT, normalized)
+            .putString(KEY_RECENT_AIRPORTS, updatedRecents.joinToString(","))
+            .commit()
     }
 
     fun getSelectedTheme(context: Context): ColorwayTheme {
@@ -283,6 +468,31 @@ object AirportRepository {
         }
 
         return "$tzCode $sign$absHours${minString}H"
+    }
+
+    /**
+     * Returns a compact day-delta tag ("+1d", "−1d") when the airport's calendar date
+     * differs from the watch's local date, or null if both are on the same day.
+     */
+    fun getDayDeltaLabel(airport: Airport, now: Instant = Instant.now()): String? {
+        val localDate = ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).toLocalDate()
+        val airportDate = ZonedDateTime.ofInstant(now, ZoneId.of(airport.zoneId)).toLocalDate()
+        val diffDays = ChronoUnit.DAYS.between(localDate, airportDate)
+        return when {
+            diffDays > 0 -> "+${diffDays}d"
+            diffDays < 0 -> "−${-diffDays}d"
+            else -> null
+        }
+    }
+
+    /** Milliseconds until the next local midnight in [zone]. */
+    fun millisUntilNextMidnight(zone: ZoneId, now: Instant = Instant.now()): Long {
+        val nextMidnight = ZonedDateTime.ofInstant(now, zone)
+            .toLocalDate()
+            .plusDays(1)
+            .atStartOfDay(zone)
+            .toInstant()
+        return (nextMidnight.toEpochMilli() - now.toEpochMilli()).coerceAtLeast(60_000L)
     }
 
     /**
